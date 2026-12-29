@@ -4,11 +4,9 @@ import { KickIcon } from './Icons';
 import { ChatLegends } from './ChatLegends';
 import { SubscribeGuide } from './SubscribeGuide';
 import { kickFetch } from '../utils/kickApi';
-import type { MediaTarget } from './MediaModal';
 
 interface StatsSectionProps {
   lang: Language;
-  onPlay?: (t: MediaTarget) => void;
 }
 
 const FALLBACK_IMAGE = "bg-heraldic.webp";
@@ -272,7 +270,7 @@ const LeaderboardCard: React.FC<LeaderboardCardProps> = ({ title, subtitle, data
 };
 
 
-export const StatsSection: React.FC<StatsSectionProps> = ({ lang, onPlay }) => {
+export const StatsSection: React.FC<StatsSectionProps> = ({ lang }) => {
   // Initialize as null to indicate "loading"
   const [leaderboards, setLeaderboards] = useState<LeaderboardData | null>(null);
   const [clips, setClips] = useState<Clip[] | null>(null);
@@ -537,15 +535,10 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ lang, onPlay }) => {
                 <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   {clips.map((clip, i) => (
                     <div key={clip.id} className="opacity-0 animate-fade-in-up" style={{ animationDelay: `${i * 90}ms` }}>
-                      <button
-                        type="button"
-                        onClick={() => onPlay?.({
-                          kind: 'clip',
-                          id: String(clip.id),
-                          title: clip.title,
-                          src: (clip as any).clip_url || (clip as any).video_url,
-                          poster: clip.thumbnail_url,
-                        })}
+                      <a
+                        href={clip.id ? `https://kick.com/xlxwi?clip=${clip.id}` : 'https://kick.com/xlxwi/clips'}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="group relative block w-full aspect-video rounded-2xl overflow-hidden border border-gold/15 bg-wine-950 shadow-lg text-start hover:border-[#E3B341]/50 hover:shadow-[0_18px_44px_-12px_rgba(227,179,65,0.45)] hover:[transform:perspective(800px)_rotateX(5deg)_rotateY(-5deg)_translateY(-4px)] transition-all duration-500 [transform-style:preserve-3d]"
                       >
                         <img
@@ -576,7 +569,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ lang, onPlay }) => {
                             )}
                           </div>
                         </div>
-                      </button>
+                      </a>
                     </div>
                   ))}
                 </div>
@@ -615,14 +608,15 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ lang, onPlay }) => {
                 <div className="space-y-3 sm:space-y-4">
                   {videos.map((video, i) => {
                     // Kick UUID is usually at root or nested in video.video for V2
-                    const videoUUID = video.uuid || video.video?.uuid || video.id;
+                    const videoUUID = video.video?.uuid || video.uuid || video.id;
                     const dur = (video as any).duration || 0;
-                    const poster = video.thumbnail?.url || video.thumbnail?.src || (typeof video.thumbnail === 'string' ? video.thumbnail : '');
+                    const vodHref = videoUUID ? `https://kick.com/xlxwi/videos/${videoUUID}` : 'https://kick.com/xlxwi/videos';
                     return (
                       <div key={video.id} className="opacity-0 animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-                        <button
-                          type="button"
-                          onClick={() => onPlay?.({ kind: 'vod', id: String(videoUUID), slug: video.slug, title: video.session_title || video.title, src: video.source, poster })}
+                        <a
+                          href={vodHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="group flex w-full gap-3 sm:gap-4 p-2.5 sm:p-3 rounded-2xl text-start bg-wine-950/90 border border-white/[0.06] hover:border-[#E3B341]/40 hover:bg-wine-900 hover:-translate-y-1 hover:shadow-[0_18px_40px_-14px_rgba(227,179,65,0.4)] active:scale-[0.99] transition-all duration-300 cursor-pointer"
                         >
                           <div className="relative w-32 sm:w-40 aspect-video rounded-xl overflow-hidden shrink-0 bg-black shadow-inner [transform:perspective(600px)_rotateY(-7deg)] group-hover:[transform:perspective(600px)_rotateY(0deg)] transition-transform duration-500 border border-gold/15 group-hover:border-[#E3B341]/40">
@@ -658,7 +652,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ lang, onPlay }) => {
                           <span className="self-center shrink-0 w-8 h-8 rounded-full border border-gold/15 hidden sm:flex items-center justify-center text-white/40 group-hover:text-white group-hover:border-[#E3B341]/60 group-hover:bg-[#E3B341]/15 group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-all">
                             <svg className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                           </span>
-                        </button>
+                        </a>
                       </div>
                     );
                   })}

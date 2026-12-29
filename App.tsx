@@ -3,14 +3,11 @@ import { KickIcon, XIcon, SnapchatIcon, DiscordIcon, TikTokIcon, WhatsAppIcon, I
 import { SocialLink, Language } from './types';
 import { supabase } from './supabaseClient';
 import { SponsorsSection, ClipsSection, ScheduleSection, FAQSection } from './components/PublicWidgets';
-import type { MediaTarget } from './components/MediaModal';
 import type { StreamDetail } from './components/LiveTheater';
 
 // Heavy below-fold / on-demand chunks — split out of the first paint
 const StatsSection = lazy(() => import('./components/StatsSection').then(m => ({ default: m.StatsSection })));
 const ModeratorsSection = lazy(() => import('./components/ModeratorsSection'));
-// hls.js يزن نصف ميغا — يُسحب فقط لحظة فتح مشغّل التسجيل، لا مع الحزمة الأولى
-const MediaModal = lazy(() => import('./components/MediaModal').then(m => ({ default: m.MediaModal })));
 // الشات يجيب معه pusher-js (~70KB) — ينزّل فقط وقت البث المباشر
 const LiveTheater = lazy(() => import('./components/LiveTheater').then(m => ({ default: m.LiveTheater })));
 
@@ -415,7 +412,7 @@ const CountUp: React.FC<{ value: number; duration?: number }> = ({ value, durati
 };
 
 // --- Last Session Report: MISSION DEBRIEF edition (rich Kick data) ---
-const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; past?: any[]; onPlay: (t: MediaTarget) => void }> = ({ lang, data, clips, past = [], onPlay }) => {
+const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; past?: any[] }> = ({ lang, data, clips, past = [] }) => {
     if (!data) return null;
     const timeAgo = (date: string) => timeAgoLang(date, lang);
     const formatDuration = fmtDurMs;
@@ -462,18 +459,9 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
     const pct = lang === 'en' ? '%' : '٪';
     const durH = (Number(data.duration) || 0) / 3600000;
     const vph = durH > 0.05 ? Math.round(views / durH) : views;
-    const playVod = (v: any) => (e: React.MouseEvent) => {
-        e.preventDefault();
+    const vodUrl = (v: any) => {
         const id = v?.video?.uuid || v?.uuid || v?.id;
-        if (!id) return;
-        onPlay({
-            kind: 'vod',
-            id: String(id),
-            slug: v?.slug,
-            title: v?.session_title || v?.title,
-            src: v?.source,
-            poster: v?.thumbnail?.url || v?.thumbnail?.src || (typeof v?.thumbnail === 'string' ? v.thumbnail : thumbnail),
-        });
+        return id ? `https://kick.com/${CHANNEL_SLUG}/videos/${id}` : `https://kick.com/${CHANNEL_SLUG}/videos`;
     };
     const isSubOnly = data.video?.status === 'subscriber_only' || data.video?.is_private === true;
     const fullDate = (() => { try { return new Date(data.created_at).toLocaleDateString(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return ''; } })();
@@ -521,7 +509,7 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
                     {/* hero */}
                     <div className="flex flex-col lg:flex-row gap-6 md:gap-8 items-start">
                         <div className="[perspective:1200px] w-full lg:w-[380px] shrink-0 animate-fade-in-up" style={{ animationDelay: '80ms' }}>
-                            <button type="button" onClick={playVod(data)}
+                            <a href={vodUrl(data)} target="_blank" rel="noopener noreferrer"
                                 className="group relative block w-full text-start aspect-video rounded-2xl overflow-hidden border border-gold/30 bg-wine-950 shadow-[0_24px_60px_-16px_rgba(227,179,65,0.4)] [transform:rotateY(-7deg)_rotateX(2deg)] hover:[transform:rotateY(0deg)_rotateX(0deg)] transition-transform duration-700">
                                 <img src={thumbnail} alt="Last Session" loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-wine-950/85 via-black/10 to-transparent" />
@@ -534,12 +522,12 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
                                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                                     {compact(views)}
                                 </span>
-                            </button>
-                            <span onClick={playVod(data)} role="button"
+                            </a>
+                            <a href={vodUrl(data)} target="_blank" rel="noopener noreferrer"
                                 className="mt-3 w-full min-h-[48px] flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-gold-light to-gold text-wine-950 font-black text-sm cursor-pointer shadow-[0_12px_30px_-10px_rgba(227,179,65,0.6)] active:scale-[0.98] transition-transform">
                                 {L.watch}
                                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                            </span>
+                            </a>
                         </div>
 
                         <div className="flex-1 min-w-0 w-full">
@@ -572,7 +560,7 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
                                             const h = Math.max(10, Math.round((v / maxV) * 100));
                                             const cur = i === 0;
                                             return (
-                                                <button type="button" key={s.id || i} onClick={playVod(s)} title={s.session_title || s.title}
+                                                <a href={vodUrl(s)} target="_blank" rel="noopener noreferrer" key={s.id || i} title={s.session_title || s.title}
                                                     className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 group/bar min-w-0">
                                                     <span className={`text-[10px] sm:text-[11px] font-black ${cur ? 'text-gold-light' : 'text-white/45'}`} dir="ltr">{compact(v)}</span>
                                                     <span className="tier-bar w-full max-w-[90px] rounded-t-lg border-x border-t relative overflow-hidden"
@@ -585,7 +573,7 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
                                                         <span className="absolute top-0 inset-x-2 h-1 rounded-full bg-white/40 blur-[1px]" />
                                                     </span>
                                                     <span className={`w-full max-w-[90px] h-1.5 rounded-b bg-black/70 border-x border-b ${cur ? 'border-gold/50' : 'border-gold/15'}`} />
-                                                </button>
+                                                </a>
                                             );
                                         })}
                                     </div>
@@ -626,8 +614,10 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
                             </div>
                             <div className="grid grid-cols-3 gap-2 md:gap-4">
                                 {clips.slice(0, 3).map((clip: any, i: number) => (
-                                    <button type="button" key={clip.id || i}
-                                        onClick={(e) => { e.preventDefault(); if (!clip.id) return; onPlay({ kind: 'clip', id: String(clip.id), title: clip.title, src: clip.clip_url || clip.video_url, poster: clip.thumbnail_url || clip.thumbnail?.url }); }}
+                                    <a key={clip.id || i}
+                                        href={clip.id ? `https://kick.com/${CHANNEL_SLUG}?clip=${clip.id}` : `https://kick.com/${CHANNEL_SLUG}/clips`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
                                         className="group relative block aspect-video rounded-xl md:rounded-2xl overflow-hidden border border-gold/15 bg-wine-950 text-start hover:border-gold/60 hover:-translate-y-1 transition-all duration-300">
                                         <img src={clip.thumbnail_url || clip.thumbnail?.url || SITE_BACKGROUND} alt={clip.title} loading="lazy"
                                             className="w-full h-full object-cover opacity-70 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
@@ -642,7 +632,7 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
                                             <p className="text-[8px] md:text-[11px] font-bold text-white truncate">{clip.title}</p>
                                             <p className="text-[7px] md:text-[10px] text-gold/50 font-medium" dir="ltr">{clip.view_count || 0} {lang === 'en' ? 'views' : 'مشاهدة'}</p>
                                         </div>
-                                    </button>
+                                    </a>
                                 ))}
                             </div>
                         </div>
@@ -1204,7 +1194,6 @@ export default function App() {
 
     const [visitorCount, setVisitorCount] = useState(0);
     const [activePoll, setActivePoll] = useState<any>(null);
-    const [media, setMedia] = useState<MediaTarget | null>(null);
 
     const [sponsors, setSponsors] = useState<any[]>([]);
     const [clipsList, setClipsList] = useState<any[]>([]);
@@ -1869,7 +1858,7 @@ export default function App() {
                             <div className="pointer-events-none absolute -top-8 left-[6%] w-[380px] h-[200px] rounded-full"
                                 style={{ background: 'radial-gradient(ellipse, rgba(227,179,65,0.10) 0%, transparent 68%)' }} />
                             <Reveal><SectionHeading no="04" title={t.debriefTitle} sub={t.debriefSub} en="MISSION DEBRIEF" /></Reveal>
-                            <LastSessionReport lang={lang} data={lastSession} clips={clips} past={pastSessions} onPlay={setMedia} />
+                            <LastSessionReport lang={lang} data={lastSession} clips={clips} past={pastSessions} />
                         </section>
                     )}
 
@@ -1921,7 +1910,7 @@ export default function App() {
                     <section className="pt-12 md:pt-16">
                         <Reveal><Suspense fallback={<div className="w-full h-40 rounded-[26px] border border-gold/15 bg-white/[0.02] animate-pulse" />}>
                             <DeferredMount minHeight={180}>
-                                <StatsSection lang={lang} onPlay={setMedia} />
+                                <StatsSection lang={lang} />
                             </DeferredMount>
                         </Suspense></Reveal>
                     </section>
@@ -1955,12 +1944,6 @@ export default function App() {
                         </div>
                     </footer>
                 </div>
-
-                {media && (
-                    <Suspense fallback={null}>
-                        <MediaModal target={media} onClose={() => setMedia(null)} channelSlug={CHANNEL_SLUG} lang={lang} />
-                    </Suspense>
-                )}
         </div>
     );
 }
