@@ -143,9 +143,7 @@ class ChatService {
   private channel: any = null;
 
   private KNOWN_CHATROOM_IDS: Record<string, number> = {
-    // معرّف معروف مسبقاً = اتصال فوري بدون انتظار البحث من الـ API
-    'xlxwi': 5976096,
-    'xeid': 47582,
+    // يُجلب معرّف غرفة الشات ديناميكياً من API كيك لقناة otnxx
   };
 
   private connectionId = 0;
@@ -397,7 +395,7 @@ class ChatService {
     this.isConnected = false;
   }
 
-  async connect(channelSlug: string = 'xlxwi') {
+  async connect(channelSlug: string = 'otnxx') {
     const slug = channelSlug.toLowerCase().trim();
     this.connectionId++;
     const myConnectionId = this.connectionId;

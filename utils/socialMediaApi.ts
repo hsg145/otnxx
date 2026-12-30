@@ -5,51 +5,47 @@
 // واتساب: لا يوجد API عام — رقم ثابت من صاحب الحساب (40,000).
 // إنستغرام وسناب شات: ما تنشر عدّادها للعامة، تظهر بآخر رقم معروف لحين توفر قراءة.
 
-export type CountPlatform = 'kick' | 'instagram' | 'tiktok' | 'twitter' | 'discord' | 'snapchat';
+export type CountPlatform = 'kick' | 'instagram' | 'tiktok' | 'youtube' | 'discord' | 'snapchat';
 
 export interface SocialMediaStats {
   kick?: number;
   instagram?: number;
   tiktok?: number;
-  twitter?: number;
+  youtube?: number;
   discord?: number;
   snapchat?: number;
   whatsapp?: number;
 }
 
 export const HANDLES: Record<CountPlatform, string> = {
-  kick: 'xlxwi',
-  instagram: '3.4i',
-  tiktok: 'xlxwi',
-  twitter: 'xlxwi',
-  discord: 'tmfx',
-  snapchat: 'xlxwiii',
+  kick: 'otnxx',
+  instagram: 'otnxx',
+  tiktok: 'otnxx_',
+  youtube: 'otnxx_',
+  discord: 'oTnxx',
+  snapchat: 'otnxx6',
 };
 
-/**
- * بذرة آخر قراءة موثّقة (31 أكتوبر 2026 من مصادر كل منصة الرسمية).
- * لماذا لا تكون أصفاراً: لو فشل `/api/social` على فيركل — وإنستغرام يحجب
- * عناوين السحابة كثيراً — يبقى البطاقة بلا رقم إطلاقاً عند زائر جديد ما
- * عنده كاش. القراءة الحيّة تتجاوز هذه القيم دائماً وتحدّث الكاش.
- */
+export const DISCORD_GUILD_ID = '1242287684295196823';
+
 export const FALLBACK: SocialMediaStats = {
-  kick: 261372,
-  instagram: 8167,
-  tiktok: 26800,
-  twitter: 72037,
-  discord: 18150,
-  snapchat: 30000, // رقم المالك — سناب ما ينشر عدّاده، يظهر مغّب
-  whatsapp: 40000, // رقم المالك — لا يوجد API عام
+  kick: 0,
+  instagram: 0,
+  tiktok: 0,
+  youtube: 0,
+  discord: 0,
+  snapchat: 0,
+  whatsapp: 4000, // رقم المالك — 4 آلاف متابع لقناة الواتساب
 };
 
-const CACHE_KEY = 'xlxwi_social_cache_v2';
-export const SOCIAL_TTL_MS = 5 * 60 * 1000;
+const CACHE_KEY = 'otnxx_social_cache_v1';
+export const SOCIAL_TTL_MS = 60 * 1000;
 
 async function fetchJson(url: string, timeoutMs = 9000): Promise<any> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {
@@ -69,19 +65,19 @@ function num(v: unknown): number | null {
 /** القراءة المشتركة: سيرفرنا أولاً ثم مصدر مباشر إن وُجد. */
 async function readPlatform(p: CountPlatform): Promise<number | null> {
   try {
-    const j = await fetchJson(`/api/social?platform=${p}`);
+    const j = await fetchJson(`/api/social?platform=${p}&_t=${Date.now()}`);
     const n = num(j?.count);
     if (n) return n;
   } catch {}
   try {
-    if (p === 'twitter') {
-      const d = await fetchJson(`https://api.fxtwitter.com/${HANDLES.twitter}`);
-      return num(d?.user?.followers);
-    }
     if (p === 'kick') {
       const d = await fetchJson(`/api/kick?endpoint=${encodeURIComponent(`https://kick.com/api/v2/channels/${HANDLES.kick}`)}`);
       const c = d?.channel || d;
       return num(c?.followers_count);
+    }
+    if (p === 'discord') {
+      const d = await fetchJson(`https://discord.com/api/v9/invites/${HANDLES.discord}?with_counts=true`);
+      return num(d?.approximate_member_count);
     }
   } catch {}
   return null;
@@ -101,7 +97,7 @@ function cachedStats(): SocialMediaStats {
 
 export async function getAllSocialMediaStats(): Promise<SocialMediaStats> {
   const previous = cachedStats();
-  const platforms: CountPlatform[] = ['kick', 'instagram', 'tiktok', 'twitter', 'discord', 'snapchat'];
+  const platforms: CountPlatform[] = ['kick', 'instagram', 'tiktok', 'youtube', 'discord', 'snapchat'];
   const results = await Promise.all(platforms.map(readPlatform));
   const stats: SocialMediaStats = { whatsapp: FALLBACK.whatsapp };
   platforms.forEach((p, i) => {

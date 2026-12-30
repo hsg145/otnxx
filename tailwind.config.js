@@ -21,27 +21,29 @@ export default {
         display: ['"Bangers"', '"Outfit"', 'cursive'],
       },
       colors: {
-        /* Royal burgundy — the wine of the lion crest */
+        /* Obsidian & Carbon Cybernetic Base — matches 54455445.png & otnxx-logo.webp */
         wine: {
-          950: '#120307',
-          900: '#1B0509',
-          850: '#24070D',
-          800: '#2E0A12',
-          700: '#3E0E1A',
-          600: '#55131F',
-          500: '#6E1B2B',
+          950: '#050507',
+          900: '#0A0B0F',
+          850: '#0F1118',
+          800: '#151822',
+          700: '#1C202E',
+          600: '#252A3C',
+          500: '#32384E',
         },
-        /* Antique gold — the lion itself */
+        /* Molten Ember & Neon Flame — matches otnxx-logo.webp & 54455445.png */
         gold: {
-          DEFAULT: '#E3B341',
-          light: '#F7E3AE',
-          pale: '#FFF3D6',
-          deep: '#B8860B',
-          dark: '#8A5E12',
+          DEFAULT: '#FF4D00',
+          light: '#FF8A4C',
+          pale: '#FFE8DC',
+          deep: '#D92B00',
+          dark: '#991B00',
         },
-        crimson: { DEFAULT: '#C21E3A', soft: '#E4506A' },
-        accent: { gold: '#E3B341', wine: '#2E0A12', deep: '#120307' },
-        ink: { 950: '#120307', 900: '#1B0509', 800: '#24070D', 700: '#2E0A12' },
+        crimson: { DEFAULT: '#FF1E00', soft: '#FF5C47' },
+        ember: { DEFAULT: '#FF4D00', bright: '#FF7B29', core: '#FF1E00', pale: '#FFE8DC' },
+        chrome: { light: '#F1F5F9', DEFAULT: '#CBD5E1', muted: '#64748B', dark: '#1E293B' },
+        accent: { gold: '#FF4D00', wine: '#0F1118', deep: '#050507' },
+        ink: { 950: '#050507', 900: '#0A0B0F', 800: '#0F1118', 700: '#151822' },
       },
       gridTemplateColumns: {
         15: 'repeat(15, minmax(0, 1fr))',

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import type { Language } from '../types';
 
 // ============================================================
@@ -19,22 +19,20 @@ interface RosterEntry {
 }
 
 const ROSTER: RosterEntry[] = [
-  { kick: 'A7MEDO', x: '_A7MEDO_' },
-  { kick: 'JustN2sr', x: 'JustN2sr' },
-  { kick: 'M0ATAZ', x: 'S7_Moataz' },
-  { kick: 'itsN2sser', x: 'itsN2sser' },
-  { kick: 'MISK_RY', x: 'MISK_RY' },
-  { kick: 'Ahhud', x: '1ahhud' },
-  { kick: 'shatha_20', x: 'qirz2i' },
-  { kick: 'xAREEJ1', discordId: '709645074421514251', avatar: 'mods/xareej1-avatar.webp', banner: 'mods/xareej1-banner.webp', bio: 'Not every chapter needs an explanation.' },
+  { kick: '2anas0', x: '2anas0' },
+  { kick: 'l1ayah', x: 'l1ayah' },
+  { kick: 'noootmohammad', x: 'noootmohammad' },
+  { kick: 'iiraghad27', x: 'iiraghad27' },
+  { kick: 'a7medo', x: '_A7MEDO_' },
+  { kick: 'R2wyf', x: 'R2wyf' },
 ];
 
-const DISCORD_INVITE = 'https://discord.gg/tmfx';
+const DISCORD_INVITE = 'https://discord.gg/oTnxx';
 
 /** رابط المراسلة المباشرة — يفتح محادثة خاصة مع العضو بدل دخول السيرفر */
 const discordDm = (id?: string) => (id ? `https://discord.com/users/${id}` : DISCORD_INVITE);
 
-const uid = (m: RosterEntry) => (m.x || `discord:${m.discordId}`).toLowerCase();
+const uid = (m: RosterEntry) => m.kick.toLowerCase();
 
 interface ModProfile {
   name: string;
@@ -47,7 +45,7 @@ interface ModProfile {
   live: boolean;
 }
 
-const CACHE_KEY = 'xlxwi_mods_cache_v1';
+const CACHE_KEY = 'otnxx_mods_cache_v3';
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const REFRESH_MS = 10 * 60 * 1000;
 
@@ -79,34 +77,36 @@ async function fetchJson(url: string, timeoutMs = 10000): Promise<any> {
   }
 }
 
-// الطبقة 1: بروكسي الموقع (بلا مشاكل CORS) → الطبقة 2: مباشر → الطبقة 3: بلا بيانات
-async function fetchMod(handle: string): Promise<ModProfile | null> {
+// جلب بيانات X (تويتر) عبر البروكسي ثم مباشر، مع إعادة محاولة سريعة عند الحاجة
+async function fetchMod(entry: RosterEntry): Promise<ModProfile | null> {
+  const handle = entry.x || entry.kick;
   const target = `https://api.fxtwitter.com/${handle}`;
-  let user: any = null;
-  try {
-    const via = await fetchJson('/api/kick?endpoint=' + encodeURIComponent(target));
-    user = via?.user || null;
-  } catch {
-    /* fall through */
-  }
-  if (!user) {
+
+  const tryFetch = async (): Promise<any> => {
+    try {
+      const via = await fetchJson('/api/kick?endpoint=' + encodeURIComponent(target));
+      if (via?.user) return via.user;
+    } catch { /* fall through */ }
     try {
       const direct = await fetchJson(target);
-      user = direct?.user || null;
-    } catch {
-      /* fall through */
-    }
+      if (direct?.user) return direct.user;
+    } catch { /* fall through */ }
+    return null;
+  };
+
+  let user = await tryFetch();
+  if (!user) {
+    await new Promise((r) => setTimeout(r, 350));
+    user = await tryFetch();
   }
   if (!user) return null;
 
   const avatarRaw: string = user.avatar_url || '';
   const bannerRaw: string = user.banner_url || '';
-
   return {
-    name: user.name || handle,
+    name: user.name || entry.kick,
     handle: user.screen_name || handle,
-    // الصورة تُعرض بحجم 56px — 200x200 أكثر من كافٍ
-    avatar: avatarRaw ? avatarRaw.replace('_normal.', '_200x200.') : '',
+    avatar: avatarRaw ? avatarRaw.replace('_normal.', '_200x200.') : `https://unavatar.io/x/${handle}`,
     banner: bannerAt(bannerRaw, '600x200'),
     bio: user.description || '',
     followers: typeof user.followers === 'number' ? user.followers : null,
@@ -167,26 +167,26 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
     follow: lang === 'ar' ? 'تابع' : 'Follow',
     discordOnly: lang === 'ar' ? 'ديسكورد فقط' : 'DISCORD ONLY',
     dm: lang === 'ar' ? 'مراسلة' : 'MESSAGE',
-    house: lang === 'ar' ? 'بيت كلان ليفل ون' : 'Clan Level One HQ',
+    house: lang === 'ar' ? 'فريق إشراف oTnxx' : 'oTnxx Mod Team',
   };
 
   useEffect(() => {
     let cancelled = false;
-    const withX = ROSTER.filter((m) => m.x);
 
     const load = async (useCacheFirst = true) => {
       const cached = readCache();
-      const fresh = cached && Date.now() - cached.at < CACHE_TTL_MS;
+      const allCached = cached && ROSTER.every((m) => cached.data[uid(m)]?.avatar);
+      const fresh = allCached && Date.now() - cached.at < CACHE_TTL_MS;
       if (useCacheFirst && fresh) {
         setProfiles(cached.data);
         setLoading(false);
         return;
       }
-      for (let i = 0; i < withX.length; i += 3) {
+      for (let i = 0; i < ROSTER.length; i += 2) {
         const batch = await Promise.all(
-          withX.slice(i, i + 3).map(async (m) => {
+          ROSTER.slice(i, i + 2).map(async (m) => {
             try {
-              const p = await fetchMod(m.x!);
+              const p = await fetchMod(m);
               return { id: uid(m), p };
             } catch {
               return { id: uid(m), p: null };
@@ -207,6 +207,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
             return merged;
           });
         }
+        if (i + 2 < ROSTER.length) await new Promise((r) => setTimeout(r, 150));
       }
       if (!cancelled) setLoading(false);
     };
@@ -232,7 +233,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
     return {
       name: p?.name || m.kick,
       handle: p?.handle || m.x || m.kick,
-      avatar: m.avatar || p?.avatar || '',
+      avatar: m.avatar || p?.avatar || `https://unavatar.io/x/${m.x || m.kick}`,
       banner: m.banner || p?.banner || '',
       bio: m.bio || p?.bio || '',
       followers: p?.followers ?? null,
@@ -250,14 +251,13 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
         <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-gold to-transparent animate-pulse" />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
         {ROSTER.map((m, i) => {
           const p = get(m);
-          const isDiscordOnly = !m.x;
           return (
             <div
               key={uid(m)}
-              className="group relative overflow-hidden rounded-[22px] border border-gold/15 bg-wine-900/85 transition-all hover:border-gold/50 hover:-translate-y-1 hover:shadow-[0_24px_60px_-16px_rgba(227,179,65,0.35)] duration-300 opacity-0 animate-fade-in-up"
+              className="group relative overflow-hidden rounded-[22px] border border-gold/20 bg-wine-900/90 transition-all hover:border-gold/60 hover:-translate-y-1 hover:shadow-[0_24px_60px_-16px_rgba(255,77,0,0.38)] duration-300 opacity-0 animate-fade-in-up"
               style={{ animationDelay: `${Math.min(i * 70, 490)}ms` }}
             >
               {/* بانر */}
@@ -313,7 +313,7 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
                   <div className="relative w-14 h-14 shrink-0">
                     <span
                       className="absolute inset-0 block rounded-full p-[2px]"
-                      style={{ background: 'conic-gradient(from 200deg,#FFF3D6,#8A5E12,#F7E3AE,#8A5E12,#FFF3D6)' }}
+                      style={{ background: 'conic-gradient(from 200deg,#FFE8DC,#8A5E12,#FF8A4C,#8A5E12,#FFE8DC)' }}
                     >
                       <span className="w-full h-full rounded-full bg-wine-950 flex items-center justify-center font-black text-xl text-gold-light">
                         {m.kick.replace(/[^A-Za-z0-9\u0600-\u06FF]/g, '').charAt(0).toUpperCase() || 'خ'}
@@ -329,58 +329,43 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
                       )}
                     </span>
                     {p.live && (
-                      <span className="absolute bottom-0 end-0 w-3.5 h-3.5 rounded-full bg-gold border-2 border-wine-950 shadow-[0_0_10px_#E3B341]" />
+                      <span className="absolute bottom-0 end-0 w-3.5 h-3.5 rounded-full bg-gold border-2 border-wine-950 shadow-[0_0_10px_#FF4D00]" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1 pb-0.5">
                     <p className="text-[15px] font-black text-white truncate" dir="ltr">
                       {p.name}
                     </p>
-                    <p className="text-[11px] font-bold text-white/40 truncate" dir="ltr">
-                      {isDiscordOnly ? (
-                        <span className="text-gold/70">DISCORD · {m.discordId}</span>
-                      ) : (
-                        <>@{p.handle} <span className="text-gold/60">• KICK: {m.kick}</span></>
-                      )}
+                    <p className="text-[11px] font-bold text-white/45 truncate" dir="ltr">
+                      @{p.handle}
                     </p>
                   </div>
                 </div>
 
                 <p className="text-[11.5px] text-white/45 font-medium leading-relaxed mt-2 line-clamp-2 min-h-[32px]" dir="auto">
-                  {p.bio || (isDiscordOnly ? t.house : '---')}
+                  {p.bio || t.house}
                 </p>
 
                 <div className="flex items-center gap-2 mt-2.5">
-                  {isDiscordOnly ? (
-                    <span className="text-[11px] font-black text-gold/80">{t.discordOnly}</span>
-                  ) : (
-                    <span className="text-[11px] font-black text-white/70" dir="ltr">
-                      {compact(p.followers)} <span className="font-bold text-white/35">{t.followers}</span>
-                    </span>
-                  )}
-                  <span className="ms-auto flex items-center gap-1.5">
-                    {isDiscordOnly ? (
-                      <a
-                        href={discordDm(m.discordId)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={lang === 'ar' ? 'مراسلة خاصة على ديسكورد' : 'Direct message on Discord'}
-                        className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-gradient-to-b from-gold-light to-gold text-wine-950 text-[11px] font-black hover:brightness-105 active:scale-95 transition-all"
-                      >
-                        <MessageIcon className="w-3.5 h-3.5" />
-                        {t.dm}
-                      </a>
+                  <span className="text-[11px] font-black text-white/70" dir="ltr">
+                    {p.followers != null ? (
+                      <>
+                        {compact(p.followers)} <span className="font-bold text-white/35">{t.followers}</span>
+                      </>
                     ) : (
-                      <a
-                        href={`https://x.com/${m.x}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-white text-black text-[11px] font-black hover:brightness-90 active:scale-95 transition-all"
-                      >
-                        <XIconSmall className="w-3 h-3" />
-                        {t.follow}
-                      </a>
+                      <span className="text-gold-light/75">KICK MODERATOR</span>
                     )}
+                  </span>
+                  <span className="ms-auto flex items-center gap-1.5">
+                    <a
+                      href={`https://x.com/${m.x || m.kick}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-xl bg-white text-black text-[11px] font-black hover:brightness-90 active:scale-95 transition-all"
+                    >
+                      <XIconSmall className="w-3 h-3" />
+                      {t.follow}
+                    </a>
                   </span>
                 </div>
               </div>

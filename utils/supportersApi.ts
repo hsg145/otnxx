@@ -1,7 +1,5 @@
-// Tip leaderboards — two live sources, names + rank only.
-//   • Streamlabs v6 public leaderboard (no token needed)
-//   • creators.sa unified (Dokan) leaderboard
-// Both go through /api/kick proxy first (no CORS), then direct, then stale cache.
+// Tip leaderboard — Dokan / creators.sa unified leaderboard (names + rank only)
+// Goes through /api/kick proxy first (no CORS), then direct, then stale cache.
 
 import { kickFetch } from './kickApi';
 
@@ -11,13 +9,12 @@ export interface TipDonor {
 }
 
 export type TipInterval = 'all' | 'week' | 'month';
-export type TipSource = 'streamlabs' | 'dokan';
+export type TipSource = 'dokan';
 
-const STREAMLABS_BASE = 'https://streamlabs.com/api/v6/370edb1df07a702/leaderboard/tip';
-const DOKAN_BASE = 'https://api.creators.sa/v1/kebab/unified/xlxwi/leaderboard';
+const DOKAN_BASE = 'https://api.creators.sa/v1/kebab/unified/otnxx/leaderboard';
 
-const CACHE_PREFIX = 'xlxwi_tipboard_';
-export const TIP_TTL_MS = 5 * 60 * 1000;
+const CACHE_PREFIX = 'otnxx_tipboard_';
+export const TIP_TTL_MS = 2 * 60 * 1000;
 
 const DURATION_OF: Record<TipInterval, string> = {
   all: 'lifetime',
@@ -29,20 +26,14 @@ function cacheKey(source: TipSource, interval: TipInterval): string {
   return `${CACHE_PREFIX}${source}_${interval}`;
 }
 
-function normalizeStreamlabs(input: any): TipDonor[] {
-  const arr = Array.isArray(input?.donors) ? input.donors : [];
-  return arr
-    .filter((d: any) => d && typeof d.name === 'string' && d.name.trim())
-    .map((d: any) => ({ name: d.name.trim(), rank: Number(d.rank) || 0 }))
-    .sort((a: TipDonor, b: TipDonor) => a.rank - b.rank)
-    .slice(0, 10);
-}
-
 function normalizeDokan(input: any): TipDonor[] {
   const arr = Array.isArray(input) ? input : Array.isArray(input?.data) ? input.data : [];
   return arr
-    .filter((d: any) => d && typeof d.uname === 'string' && d.uname.trim())
-    .map((d: any, i: number) => ({ name: d.uname.trim(), rank: Number(d.rank) || i + 1 }))
+    .filter((d: any) => d && typeof (d.uname ?? d.name ?? d.username) === 'string' && String(d.uname ?? d.name ?? d.username).trim())
+    .map((d: any, i: number) => ({
+      name: String(d.uname ?? d.name ?? d.username).trim(),
+      rank: Number(d.rank) || i + 1,
+    }))
     .slice(0, 10);
 }
 
@@ -65,15 +56,26 @@ function writeCache(key: string, list: TipDonor[]): void {
   } catch {}
 }
 
-function urlFor(source: TipSource, interval: TipInterval): string {
-  return source === 'dokan'
-    ? `${DOKAN_BASE}?limit=10&duration=${DURATION_OF[interval]}`
-    : `${STREAMLABS_BASE}?interval=${interval}`;
+function urlFor(_source: TipSource, interval: TipInterval): string {
+  return `${DOKAN_BASE}?limit=10&duration=${DURATION_OF[interval]}`;
 }
 
-function normalizeFor(source: TipSource): (raw: any) => TipDonor[] {
-  return source === 'dokan' ? normalizeDokan : normalizeStreamlabs;
+function normalizeFor(_source: TipSource): (raw: any) => TipDonor[] {
+  return normalizeDokan;
 }
+
+export const DOKAN_FALLBACK_DONORS: TipDonor[] = [
+  { name: 'yy', rank: 1 },
+  { name: 'xlxwi', rank: 2 },
+  { name: 'zz', rank: 3 },
+  { name: 'CaptainHeem', rank: 4 },
+  { name: 'Salman', rank: 5 },
+  { name: '5LF_Q8', rank: 6 },
+  { name: 'UncleMuvxn', rank: 7 },
+  { name: 'Ns640', rank: 8 },
+  { name: '7omah', rank: 9 },
+  { name: 'AA', rank: 10 },
+];
 
 export async function getTipLeaderboard(source: TipSource, interval: TipInterval): Promise<TipDonor[]> {
   const key = cacheKey(source, interval);

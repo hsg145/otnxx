@@ -12,14 +12,14 @@ const ModeratorsSection = lazy(() => import('./components/ModeratorsSection'));
 const LiveTheater = lazy(() => import('./components/LiveTheater').then(m => ({ default: m.LiveTheater })));
 
 // --- Constants ---
-const BRAND_LOGO = "xlxwi-logo.webp";
+const BRAND_LOGO = "otnxx-logo.webp";
 import { kickFetch } from './utils/kickApi';
 import { getAllSocialMediaStats, formatFollowerCount, readSocialCache, SOCIAL_TTL_MS, FALLBACK } from './utils/socialMediaApi';
 import { fetchBotrixLeaderboard } from './utils/botrixApi';
-import { getTipLeaderboard, type TipSource, TipDonor, TipInterval } from './utils/supportersApi';
+import { getTipLeaderboard, DOKAN_FALLBACK_DONORS, type TipSource, TipDonor } from './utils/supportersApi';
 
-const SITE_BACKGROUND = "bg-heraldic.webp";
-const CHANNEL_SLUG = 'xlxwi';
+const SITE_BACKGROUND = "54455445.png";
+const CHANNEL_SLUG = 'otnxx';
 
 /** كيك ترجع وقت البث بصيغة "2026-10-31 02:37:59" بتوقيت غرينتش بدون منطقة — نحوّلها لطابع زمني صحيح */
 const kickTime = (value?: string | null): number | null => {
@@ -29,7 +29,7 @@ const kickTime = (value?: string | null): number | null => {
     return Number.isNaN(ms) ? null : ms;
 };
 
-const CLAN = { latin: 'LEVEL ONE', ar: 'كلان لفل ون', tag: '#StayOne' };
+const CLAN = { latin: 'OTNXX ARENA', ar: 'مجتمع oTnxx الرسمي', tag: '#oTnxx' };
 
 /**
  * كاش آخر بث حي — صالح ثلاث ساعات فقط.
@@ -37,7 +37,7 @@ const CLAN = { latin: 'LEVEL ONE', ar: 'كلان لفل ون', tag: '#StayOne' }
  */
 const readStreamCache = (slug: string): StreamDetail | null => {
     try {
-        const raw = localStorage.getItem(`xlxwi_stream_${slug}`);
+        const raw = localStorage.getItem(`otnxx_stream_${slug}`);
         if (!raw) return null;
         const parsed = JSON.parse(raw) as StreamDetail & { cachedAt?: number };
         if (!parsed?.cachedAt || Date.now() - parsed.cachedAt > 3 * 3600_000) return null;
@@ -67,12 +67,12 @@ const createSocialLink = (key: string, value: string, followerCount?: string, sp
 
 const KICK_SOCIAL: SocialLink = {
     name: 'KICK',
-    url: 'https://kick.com/xlxwi',
+    url: 'https://kick.com/otnxx',
     icon: <KickIcon className="w-8 h-8" />,
     color: '',
-    username: 'xlxwi',
-    hex: '#E3B341',
-    followerCount: '261.3K',
+    username: 'otnxx',
+    hex: '#FF4D00',
+    followerCount: '',
     specialDetail: 'البث الأساسي والتفاعل المباشر'
 };
 
@@ -85,23 +85,23 @@ const OWN_SITE_ICON = 'mohhsg-icon.png';
 const TRANSLATIONS = {
     en: {
         status: 'LIVE NOW', statusOffline: 'OFFLINE',
-        headerTitle: 'xlxwi STREAM HUB',
-        bio: 'Ali Al-Hashemi (xlxwi) — a content creator with the Level One clan, broadcasting here daily. Welcome.',
+        headerTitle: 'oTnxx STREAM HUB',
+        bio: 'oTnxx — content creator & live streamer on Kick. Daily gaming, challenges, and live community vibes.',
         tags: ['Gaming', 'Just Chatting', 'Live Daily'],
-        footer: '© 2026 xlxwi. All Rights Reserved.',
+        footer: '© 2026 oTnxx. All Rights Reserved.',
         poweredBy: 'POWERED BY HSG',
         watchLive: 'Watch Live', joinWhatsapp: 'Join WhatsApp',
         subOnly: 'SUB ONLY', dropsEnabled: 'DROPS ENABLED', noTags: 'No tags',
-        shareTitle: 'xlxwi Stream Hub', shareText: 'Check out xlxwi live on Kick!', copied: 'Link copied!',
+        shareTitle: 'oTnxx Stream Hub', shareText: 'Check out oTnxx live on Kick!', copied: 'Link copied!',
         contact: 'Contact & Business',
         lastSessionReport: 'Last session report', debriefTitle: 'Mission Debrief', debriefSub: 'Everything the last stream did, measured.', ago: 'Ago', duration: 'Duration',
         categoriesSpent: 'Categories in this stream', highlights: 'Stream highlights',
         socialsTitle: 'Social Arena', socialsSub: 'One hub — every platform. Pick your battlefield.',
-        supportTitle: 'Support Arena', supportSub: 'Every name here is written in gold. Your support keeps the stream alive.',
+        supportTitle: 'Support Arena', supportSub: 'Every name here is written in fire. Your support keeps the stream alive.',
         hallTitle: 'HALL OF LEGENDS', hallSub: 'Live top supporters',
         sourceStreamlabs: 'STREAMLABS', sourceDokan: 'DOKAN',
         modsTitle: 'Moderators',
-        tiersTitle: 'Special alert tiers', tiersClasico: 'Other alerts', pollLive: 'LIVE POLL',
+        tiersTitle: 'Special alert tiers', pollLive: 'LIVE POLL',
         theaterTitle: 'Live Theater', viewers: 'watching',
         theater: {
             live: 'LIVE', uptime: 'UPTIME', viewersNow: 'VIEWERS', catViewers: 'IN CATEGORY',
@@ -115,29 +115,29 @@ const TRANSLATIONS = {
         },
         statsTotal: 'Total followers', statsHours: 'Watch hours', statsPlatforms: 'Platforms', statsStatus: 'Status',
         follow: 'Follow', open: 'Open', followers: 'followers',
-        clan: 'CLAN',
+        clan: 'COMMUNITY',
         ownSite: 'Want a website of your own?',
         ownSiteBtn: 'Get your own site',
     },
     ar: {
         status: 'بث مباشر الآن', statusOffline: 'غير متصل حالياً',
-        headerTitle: 'مركز xlxwi للبث المباشر',
-        bio: 'علي الهاشمي (xlxwi) صانع محتوى في كلان لفل ون  يبث هنا يومياً — حياكم الله.',
+        headerTitle: 'مركز oTnxx للبث المباشر',
+        bio: 'oTnxx — صانع محتوى وبثوث مباشرة على كيك، ألعاب وتحديات وتفاعل يومي مع المجتمع — حياكم الله.',
         tags: ['ألعاب', 'سوالف', 'بث يومي'],
-        footer: '© 2026 xlxwi. جميع الحقوق محفوظة.',
+        footer: '© 2026 oTnxx. جميع الحقوق محفوظة.',
         poweredBy: 'بدعم من HSG',
         watchLive: 'شاهد البث', joinWhatsapp: 'انضم إلى الواتساب',
         subOnly: 'للمشتركين فقط', dropsEnabled: 'الجوائز مفعلة', noTags: 'لا يوجد وسوم',
-        shareTitle: 'مركز بث xlxwi', shareText: 'تابع بث xlxwi المباشر على كيك!', copied: 'تم نسخ الرابط!',
+        shareTitle: 'مركز بث oTnxx', shareText: 'تابع بث oTnxx المباشر على كيك!', copied: 'تم نسخ الرابط!',
         contact: 'للتواصل والإعلان',
         lastSessionReport: 'تقرير الجلسة الأخيرة', debriefTitle: 'خلاصة المهمة', debriefSub: 'كل ما قدّمه البث الأخير — بالأرقام.', ago: 'منذ', duration: 'المدة',
         categoriesSpent: 'الفئات التي تم بثها', highlights: 'لقطات ممتعة من البث',
         socialsTitle: 'ساحة التواصل', socialsSub: 'كل المنصات في مكان واحد — اختر ساحتك.',
-        supportTitle: 'ساحة الدعم', supportSub: 'كل اسم هنا مكتوب بالذهب. دعمك يخلي البث يستمر.',
-        hallTitle: 'قاعة الأساطير', hallSub: 'أعلى الداعمين المباشرين',
+        supportTitle: 'ساحة الدعم', supportSub: 'كل اسم هنا مكتوب بالنار. دعمك يخلي البث يستمر.',
+        hallTitle: 'أكثر الداعمين', hallSub: 'قائمة الداعمين المباشرة عبر دكان',
         sourceStreamlabs: 'ستريم لابس', sourceDokan: 'دكان',
         modsTitle: 'المشرفون',
-        tiersTitle: 'مستويات الأليرتات الخاصة', tiersClasico: 'الأليرتات الأخرى', pollLive: 'تصويت مباشر',
+        tiersTitle: 'مستويات الأليرتات الخاصة', pollLive: 'تصويت مباشر',
         theaterTitle: 'مسرح البث المباشر', viewers: 'مشاهد',
         theater: {
             live: 'مباشر', uptime: 'مدة البث', viewersNow: 'المشاهدون', catViewers: 'في الفئة',
@@ -151,7 +151,7 @@ const TRANSLATIONS = {
         },
         statsTotal: 'مجموع المتابعين', statsHours: 'ساعة مشاهدة', statsPlatforms: 'منصة', statsStatus: 'الحالة',
         follow: 'تابع', open: 'افتح', followers: 'متابع',
-        clan: 'الكـلان',
+        clan: 'المجتمع',
         ownSite: 'تبي موقع خاص بك؟',
         ownSiteBtn: 'اطلب موقعك',
     }
@@ -215,8 +215,8 @@ const ArenaBackground: React.FC = () => {
             g.fillRect(0, 0, size, size);
             return c;
         };
-        const spriteGold = makeSprite('rgba(247,227,174,0.95)', 'rgba(227,179,65,0.34)');
-        const spriteEmber = makeSprite('rgba(255,255,255,0.8)', 'rgba(194,30,58,0.22)');
+        const spriteGold = makeSprite('rgba(255,160,110,0.95)', 'rgba(255,77,0,0.38)');
+        const spriteEmber = makeSprite('rgba(255,220,200,0.85)', 'rgba(255,30,0,0.28)');
 
         const resize = () => {
             w = window.innerWidth;
@@ -341,22 +341,20 @@ const Marquee: React.FC<{ lang: Language }> = ({ lang }) => {
     const ar = lang === 'ar';
     const cells: MarqueeCell[] = ar
         ? [
-            { kind: 'txt', label: 'علي الهاشمي', gold: true },
-            { kind: 'txt', label: '21 سنة' },
-            { kind: 'txt', label: 'الإمارات' },
-            { kind: 'txt', label: 'صانع محتوى مع لفل ون' },
-            { kind: 'tag', label: 'شخصيات قراند' },
-            { kind: 'char', img: 'char-scrab.webp', name: 'علي الهاشمي', role: 'مؤسس عصابة السكراب', tone: 'gold' },
-            { kind: 'char', img: 'char-iaa.webp', name: 'علي عبدالله', role: 'قطاع IAA الاستخباراتي', tone: 'ice' },
+            { kind: 'txt', label: 'oTnxx', gold: true },
+            { kind: 'txt', label: 'بث مباشر يومي' },
+            { kind: 'txt', label: 'كيك • ديسكورد • يوتيوب' },
+            { kind: 'tag', label: 'ألعاب وتحديات' },
+            { kind: 'txt', label: 'ساحة المجتمع الرسمية', gold: true },
+            { kind: 'txt', label: 'دعم مباشر عبر دكان' },
         ]
         : [
-            { kind: 'txt', label: 'ALI AL-HASHEMI', gold: true },
-            { kind: 'txt', label: 'AGE 21' },
-            { kind: 'txt', label: 'UAE' },
-            { kind: 'txt', label: 'CREATOR — LEVEL ONE' },
-            { kind: 'tag', label: 'GTA CHARACTERS' },
-            { kind: 'char', img: 'char-scrab.webp', name: 'Ali Al-Hashemi', role: 'Founder — Scrab Gang', tone: 'gold' },
-            { kind: 'char', img: 'char-iaa.webp', name: 'Ali Abdullah', role: 'IAA Intelligence Sector', tone: 'ice' },
+            { kind: 'txt', label: 'oTnxx', gold: true },
+            { kind: 'txt', label: 'DAILY LIVE STREAMS' },
+            { kind: 'txt', label: 'KICK • DISCORD • YOUTUBE' },
+            { kind: 'tag', label: 'GAMING & CHALLENGES' },
+            { kind: 'txt', label: 'OFFICIAL COMMUNITY HUB', gold: true },
+            { kind: 'txt', label: 'SUPPORT VIA DOKAN' },
         ];
     // صورتان فقط (~5KB لكل واحدة) — التحميل المسبقي أرخص من دائرة فاضية تظهر
     // لحظة دخول الشخصية الشاشة، لأن الكسول ما يجلب إلا بعد مسافة قريبة من الشريط.
@@ -643,16 +641,16 @@ const LastSessionReport: React.FC<{ lang: Language; data: any; clips: any[]; pas
     );
 };
 
-// --- Platform washes — كلها داخل عائلة الخمري/الذهر، بصمة المنصة بلون واحد خفيف ---
+// --- Platform washes — Obsidian dark base with clean brand accent ---
 const BRAND_GRADIENTS: Record<string, string> = {
-    KICK: 'linear-gradient(135deg, rgba(227,179,65,0.22), rgba(62,14,26,0.55) 55%, transparent)',
-    Snapchat: 'linear-gradient(135deg, rgba(227,179,65,0.14), rgba(46,10,18,0.52) 58%, transparent)',
-    Instagram: 'linear-gradient(135deg, rgba(194,30,58,0.22), rgba(62,14,26,0.5) 58%, transparent)',
-    TikTok: 'linear-gradient(135deg, rgba(194,30,58,0.17), rgba(46,10,18,0.52) 58%, transparent)',
-    X: 'linear-gradient(135deg, rgba(255,247,236,0.11), rgba(27,5,9,0.55) 60%, transparent)',
-    WhatsApp: 'linear-gradient(135deg, rgba(227,179,65,0.16), rgba(46,10,18,0.52) 58%, transparent)',
-    Discord: 'linear-gradient(135deg, rgba(227,179,65,0.14), rgba(62,14,26,0.52) 58%, transparent)',
-    YouTube: 'linear-gradient(135deg, rgba(194,30,58,0.19), rgba(46,10,18,0.52) 58%, transparent)',
+    KICK: 'linear-gradient(135deg, rgba(255,77,0,0.22), rgba(15,17,24,0.75) 58%, transparent)',
+    Snapchat: 'linear-gradient(135deg, rgba(255,252,0,0.12), rgba(15,17,24,0.75) 58%, transparent)',
+    Instagram: 'linear-gradient(135deg, rgba(225,48,108,0.18), rgba(15,17,24,0.75) 58%, transparent)',
+    TikTok: 'linear-gradient(135deg, rgba(254,44,85,0.16), rgba(15,17,24,0.75) 58%, transparent)',
+    X: 'linear-gradient(135deg, rgba(255,255,255,0.10), rgba(15,17,24,0.75) 60%, transparent)',
+    WhatsApp: 'linear-gradient(135deg, rgba(37,211,102,0.15), rgba(15,17,24,0.75) 58%, transparent)',
+    Discord: 'linear-gradient(135deg, rgba(88,101,242,0.18), rgba(15,17,24,0.75) 58%, transparent)',
+    YouTube: 'linear-gradient(135deg, rgba(255,0,0,0.16), rgba(15,17,24,0.75) 58%, transparent)',
 };
 
 // --- Social Card — premium edition (same data + behavior) ---
@@ -708,81 +706,128 @@ const SocialCard: React.FC<{
         window.setTimeout(() => { window.location.href = social.url; }, 420);
     };
     const active = hover || launching;
+    const hasCount = Boolean(social.followerCount && social.followerCount !== '—');
     const card = (
-        <div className={`card-sheen relative h-full rounded-[22px] border bg-wine-900/92 overflow-hidden transition-all duration-300 group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985] ${featured ? 'flex flex-col' : ''} ${launching ? 'glitch-active' : ''} ${pressed ? 'scale-[0.985]' : ''}`}
+        <div className={`card-sheen relative h-full rounded-[22px] border bg-wine-900/92 overflow-hidden flex flex-col transition-all duration-300 group-hover:-translate-y-1 group-active:translate-y-0 group-active:scale-[0.985] ${launching ? 'glitch-active' : ''} ${pressed ? 'scale-[0.985]' : ''}`}
             style={{ borderColor: launching ? brand : active ? `${brand}99` : 'rgba(255,255,255,0.09)', boxShadow: active ? `0 18px 44px -16px ${brand}66, inset 0 1px 0 rgba(255,255,255,0.08)` : '0 10px 28px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05)' }}>
             {/* brand wash */}
             <div className="absolute inset-0 pointer-events-none transition-opacity duration-500" style={{ background: BRAND_GRADIENTS[social.name] || `linear-gradient(135deg, ${brand}22, transparent 60%)`, opacity: active ? 1 : 0.75 }} />
             {/* giant watermark icon */}
-            <div className="absolute -end-3 -bottom-5 opacity-[0.07] group-hover:opacity-[0.13] transition-opacity duration-500 pointer-events-none scale-[2.6] origin-bottom" style={{ color: brand }}>
+            <div className="absolute -end-3 -bottom-5 opacity-[0.06] group-hover:opacity-[0.12] transition-opacity duration-500 pointer-events-none scale-[2.4] origin-bottom" style={{ color: brand }}>
                 {social.icon}
             </div>
             {/* top energy line */}
-            <span className="absolute top-0 start-6 end-6 h-[2.5px] rounded-full transition-all duration-500" style={{ background: `linear-gradient(90deg, transparent, ${brand}, transparent)`, opacity: active ? 1 : 0.3, boxShadow: active ? `0 0 18px ${brand}` : 'none' }} />
+            <span className="absolute top-0 start-6 end-6 h-[2.5px] rounded-full transition-all duration-500" style={{ background: `linear-gradient(90deg, transparent, ${brand}, transparent)`, opacity: active ? 1 : 0.35, boxShadow: active ? `0 0 18px ${brand}` : 'none' }} />
             {launching && <span className="absolute bottom-0 start-0 h-1 animate-charge z-30" style={{ width: '100%', backgroundColor: brand, boxShadow: `0 0 12px ${brand}` }} />}
-            <div className={`relative p-2.5 sm:p-4 lg:p-5 flex items-center gap-2 sm:gap-3.5 lg:gap-4 ${featured ? 'min-h-[96px] sm:min-h-[112px]' : 'min-h-[88px] sm:min-h-[104px]'}`}>
-                {/* icon medallion */}
-                <div className={`${featured ? 'w-[52px] h-[52px] sm:w-[60px] sm:h-[60px] lg:w-[68px] lg:h-[68px]' : 'w-[42px] h-[42px] sm:w-[52px] sm:h-[52px] lg:w-[60px] lg:h-[60px]'} rounded-[14px] sm:rounded-[18px] flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-[1.06] group-hover:-rotate-3 [&_svg]:w-[62%] [&_svg]:h-[62%]`}
-                    style={{
-                        color: active && bright ? '#000' : brand,
-                        background: active && bright ? brand : `linear-gradient(160deg, ${brand}2e, rgba(255,255,255,0.04))`,
-                        border: `1.5px solid ${active ? brand : 'rgba(255,255,255,0.13)'}`,
-                        boxShadow: active ? `0 0 26px ${brand}55, inset 0 1px 0 rgba(255,255,255,0.25)` : `inset 0 1px 0 rgba(255,255,255,0.08)`
-                    }}>
-                    {launching
-                        ? <svg className="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
-                        : social.icon}
+
+            {featured ? (
+                <div className="relative p-4 sm:p-5 flex items-center gap-3.5">
+                    <div className="w-[56px] h-[56px] sm:w-[64px] sm:h-[64px] rounded-[18px] flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-[1.06] group-hover:-rotate-3 [&_svg]:w-[62%] [&_svg]:h-[62%]"
+                        style={{
+                            color: active && bright ? '#000' : brand,
+                            background: active && bright ? brand : `linear-gradient(160deg, ${brand}2e, rgba(255,255,255,0.04))`,
+                            border: `1.5px solid ${active ? brand : 'rgba(255,255,255,0.13)'}`,
+                            boxShadow: active ? `0 0 26px ${brand}55, inset 0 1px 0 rgba(255,255,255,0.25)` : `inset 0 1px 0 rgba(255,255,255,0.08)`
+                        }}>
+                        {launching
+                            ? <svg className="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                            : social.icon}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-nowrap">
+                            <span className="text-[10px] font-black uppercase tracking-[0.18em] whitespace-nowrap" style={{ color: launching ? brand : active ? brand : 'rgba(255,255,255,0.55)' }}>
+                                {launching ? 'LAUNCHING…' : social.name}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-[3px] rounded-full bg-[#FF4D00]/15 border border-[#FF4D00]/45 text-[#FF8A4C] tracking-[0.12em] whitespace-nowrap">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] animate-pulse shrink-0" />MAIN STAGE
+                            </span>
+                        </div>
+                        <p className="font-black text-white truncate leading-tight mt-1 text-[20px] sm:text-[24px]" dir="ltr">{social.username}</p>
+                        {social.specialDetail && <p className="text-[11px] text-white/50 font-medium mt-0.5 truncate">{social.specialDetail}</p>}
+                    </div>
+                    <span className="shrink-0 flex items-center justify-center rounded-full font-black transition-all duration-300 w-10 h-10 sm:w-11 sm:h-11"
+                        style={{
+                            background: active ? brand : 'rgba(255,255,255,0.07)',
+                            color: active ? (bright ? '#000' : '#fff') : '#fff',
+                            border: `1.5px solid ${active ? brand : 'rgba(255,255,255,0.14)'}`,
+                            boxShadow: active ? `0 0 20px ${brand}66` : 'none'
+                        }}>
+                        <svg className="w-4 h-4 sm:w-5 sm:h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                    </span>
                 </div>
-                {/* texts */}
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.12em] sm:tracking-[0.2em]" style={{ color: launching ? brand : active ? brand : 'rgba(255,255,255,0.48)' }}>
-                            {launching ? 'LAUNCHING…' : social.name}
+            ) : (
+                <div className="relative p-3.5 sm:p-5 flex-1 flex flex-col justify-between gap-3 sm:gap-3.5 min-h-[138px] sm:min-h-[152px]">
+                    {/* Top Row: Icon + Name + Action Arrow */}
+                    <div className="flex items-center justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-[1.06] group-hover:-rotate-3 [&_svg]:w-[58%] [&_svg]:h-[58%]"
+                                style={{
+                                    color: active && bright ? '#000' : brand,
+                                    background: active && bright ? brand : `linear-gradient(160deg, ${brand}28, rgba(255,255,255,0.04))`,
+                                    border: `1.5px solid ${active ? brand : 'rgba(255,255,255,0.13)'}`,
+                                    boxShadow: active ? `0 0 22px ${brand}55, inset 0 1px 0 rgba(255,255,255,0.25)` : `inset 0 1px 0 rgba(255,255,255,0.08)`
+                                }}>
+                                {launching
+                                    ? <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                                    : social.icon}
+                            </div>
+                            <span className="text-[10.5px] font-black uppercase tracking-[0.16em] truncate" style={{ color: launching ? brand : active ? brand : 'rgba(255,255,255,0.62)' }}>
+                                {launching ? 'OPENING…' : social.name}
+                            </span>
+                        </div>
+                        <span className="shrink-0 w-9 h-9 flex items-center justify-center rounded-full font-black transition-all duration-300"
+                            style={{
+                                background: active ? brand : 'rgba(255,255,255,0.06)',
+                                color: active ? (bright ? '#000' : '#fff') : '#fff',
+                                border: `1.5px solid ${active ? brand : 'rgba(255,255,255,0.12)'}`,
+                                boxShadow: active ? `0 0 18px ${brand}66` : 'none'
+                            }}>
+                            <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                         </span>
-                        {featured && (
-                            <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-[3px] rounded-full bg-[#E3B341]/15 border border-[#E3B341]/45 text-[#E3B341] tracking-[0.14em]">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#E3B341] animate-pulse" />MAIN STAGE
-                            </span>
-                        )}
                     </div>
-                    <p className={`font-black text-white truncate leading-tight mt-0.5 ${featured ? 'text-[17px] sm:text-[22px] lg:text-2xl' : 'text-[13px] sm:text-[15px] lg:text-[17px]'}`} dir="ltr">{social.username}</p>
-                    <div className="flex items-center gap-1 sm:gap-1.5 mt-1 min-w-0">
-                        {!featured && social.followerCount && (
-                            <span className={`inline-flex items-center gap-1 shrink-0 text-[10px] sm:text-[11px] font-black text-white/85 ${social.name === 'Snapchat' ? 'blur-[3px] select-none' : ''}`} dir="ltr">
-                                <svg className="w-3 h-3 text-white/40" fill="currentColor" viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" /></svg>
+
+                    {/* Middle: Handle + Full Description */}
+                    <div className="min-w-0">
+                        <p className="font-black text-white text-[16px] sm:text-[18px] leading-snug truncate" dir="ltr">{social.username}</p>
+                        {social.specialDetail && <p className="text-[11.5px] text-white/50 font-medium mt-0.5 line-clamp-1">{social.specialDetail}</p>}
+                    </div>
+
+                    {/* Bottom: Follower Pill or Official Tag */}
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
+                        {hasCount ? (
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-black text-white/85" dir="ltr">
+                                <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: brand }} />
                                 {social.followerCount}
+                                <span className="text-[10px] font-bold text-white/40">{lang === 'ar' ? 'متابع' : 'followers'}</span>
+                            </span>
+                        ) : (
+                            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-white/45">
+                                <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: brand }} />
+                                {lang === 'ar' ? 'الحساب الرسمي' : 'Official Channel'}
                             </span>
                         )}
-                        {social.specialDetail && <span className="text-[10px] sm:text-[11px] text-white/40 font-medium truncate">{social.specialDetail}</span>}
+                        <span className="text-[10px] font-black tracking-wider text-white/35 group-hover:text-white/75 transition-colors">
+                            {lang === 'ar' ? 'دخول' : 'OPEN'}
+                        </span>
                     </div>
                 </div>
-                {/* CTA */}
-                <span className={`shrink-0 flex items-center justify-center rounded-full font-black transition-all duration-300 ${featured ? 'w-10 h-10 sm:w-12 sm:h-12' : 'w-8 h-8 sm:w-10 sm:h-10 lg:w-11 lg:h-11'}`}
-                    style={{
-                        background: active ? brand : 'rgba(255,255,255,0.07)',
-                        color: active ? (bright ? '#000' : '#fff') : '#fff',
-                        border: `1.5px solid ${active ? brand : 'rgba(255,255,255,0.14)'}`,
-                        boxShadow: active ? `0 0 20px ${brand}66` : 'none'
-                    }}>
-                    <svg className="w-4 h-4 sm:w-5 sm:h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-                </span>
-            </div>
+            )}
             {/* البطاقة الرئيسية (كيك) عمودية: الحالة + أرقام حقيقية تملأ الطول */}
             {featured && (status || stats.length > 0) && (
-                <div className="relative px-2.5 sm:px-4 lg:px-5">
+                <div className="relative px-4 sm:px-5">
                     <div className="h-px bg-gradient-to-l from-transparent via-gold/30 to-transparent" />
                     {status && (
                         <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2">
-                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${live ? 'bg-[#C21E3A] animate-pulse shadow-[0_0_8px_rgba(194,30,58,0.9)]' : 'bg-gold/60'}`} />
-                            <span className="text-[10.5px] sm:text-[11.5px] font-black text-white/70 truncate">{status}</span>
+                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${live ? 'bg-[#FF1E00] animate-pulse shadow-[0_0_8px_rgba(255,30,0,0.9)]' : 'bg-gold/60'}`} />
+                            <span className="text-[11px] font-black text-white/75 truncate">{status}</span>
                         </div>
                     )}
                     {stats.length > 0 && (
-                        <div className={`mt-2.5 grid gap-1.5 ${stats.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                        <div className={`mt-2.5 grid gap-2 ${stats.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
                             {stats.map((s) => (
-                                <div key={s.label} className="min-w-0 rounded-xl border border-white/[0.07] bg-gradient-to-b from-white/[0.055] to-transparent px-1 py-2 sm:py-2.5 text-center">
-                                    <p className="font-gaming text-[14px] sm:text-[16px] leading-none text-gold-light truncate" dir="ltr">{s.value}</p>
-                                    <p className="mt-1.5 text-[9px] sm:text-[10px] font-bold text-white/45 leading-tight truncate">{s.label}</p>
+                                <div key={s.label} className="min-w-0 rounded-xl border border-white/[0.08] bg-gradient-to-b from-white/[0.055] to-transparent px-2 py-2.5 text-center">
+                                    <p className="font-gaming text-[16px] sm:text-[18px] leading-none text-gold-light truncate" dir="ltr">{s.value}</p>
+                                    <p className="mt-1.5 text-[10px] font-bold text-white/50 leading-tight truncate">{s.label}</p>
                                 </div>
                             ))}
                         </div>
@@ -791,9 +836,9 @@ const SocialCard: React.FC<{
             )}
             {/* شريط الطلب السفلي: يوضح حالة الدخول ويملأ بقية الارتفاع */}
             {featured && (
-                <div className="relative mt-auto pt-2.5 px-2.5 sm:px-4 lg:px-5 pb-3 sm:pb-4 lg:pb-5">
-                    <div className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 bg-gradient-to-b from-gold-light to-gold text-wine-950 font-black text-[13px] sm:text-[15px] shadow-[0_10px_28px_-10px_rgba(227,179,65,0.75)] transition-transform duration-300 group-hover:scale-[1.02]">
-                        <span className={`w-2 h-2 rounded-full shrink-0 ${live ? 'bg-[#C21E3A] animate-pulse shadow-[0_0_8px_rgba(194,30,58,0.9)]' : 'bg-wine-950/45'}`} />
+                <div className="relative mt-auto pt-3 px-4 sm:px-5 pb-4 sm:pb-5">
+                    <div className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 bg-gradient-to-b from-gold-light via-gold to-gold-deep text-white font-black text-[14px] sm:text-[15px] shadow-[0_10px_28px_-10px_rgba(255,77,0,0.8)] transition-transform duration-300 group-hover:scale-[1.02]">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${live ? 'bg-white animate-pulse shadow-[0_0_8px_rgba(255,255,255,0.9)]' : 'bg-white/55'}`} />
                         {live
                             ? (lang === 'ar' ? 'الآن مباشر — ادخل البث' : 'LIVE NOW — JOIN IN')
                             : (lang === 'ar' ? 'ادخل القناة' : 'OPEN CHANNEL')}
@@ -810,9 +855,9 @@ const SocialCard: React.FC<{
             onTouchStart={() => setPressed(true)} onTouchEnd={() => setPressed(false)}
             style={{ animationDelay: `${Math.min(index * 60, 400)}ms` }}
             className={`group relative block h-full animate-fade-in-up select-none rounded-[22px] ${launching ? 'z-40' : ''}`}
-            title={`${social.name} - xlxwi Official`} aria-label={lang === 'ar' ? `تابع xlxwi على ${social.name}` : `Visit xlxwi on ${social.name}`}>
+            title={`${social.name} - oTnxx Official`} aria-label={lang === 'ar' ? `تابع oTnxx على ${social.name}` : `Visit oTnxx on ${social.name}`}>
             {featured ? (
-                <div className="h-full rounded-[24px] p-[1.5px] bg-gradient-to-l from-gold-light via-gold/50 to-crimson/70 shadow-[0_0_35px_rgba(227,179,65,0.22)]">
+                <div className="h-full rounded-[24px] p-[1.5px] bg-gradient-to-l from-gold-light via-gold/50 to-crimson/70 shadow-[0_0_35px_rgba(255,77,0,0.28)]">
                     <div className="h-full rounded-[22.5px] bg-wine-950">{card}</div>
                 </div>
             ) : (
@@ -829,10 +874,10 @@ const SocialCard: React.FC<{
 type Supporter = { id: number; name: string; amount: number; currency: string; message?: string; source: string; created_at: string };
 
 const rankRing = (rank: number): string => {
-    if (rank === 1) return 'conic-gradient(from 200deg, #FFF3D6, #B8860B, #F7E3AE, #8A5E12, #FFF3D6)';
-    if (rank === 2) return 'conic-gradient(from 200deg, #E9EDF2, #7C8794, #FFFFFF, #7C8794, #E9EDF2)';
-    if (rank === 3) return 'conic-gradient(from 200deg, #E8A87C, #8A4B22, #F3C9A6, #8A4B22, #E8A87C)';
-    return 'conic-gradient(from 200deg, #E3B341, #3E0E1A, rgba(227,179,65,0.45), #3E0E1A, #E3B341)';
+    if (rank === 1) return 'conic-gradient(from 200deg, #FFE8DC, #FF4D00, #FF8A4C, #991B00, #FFE8DC)';
+    if (rank === 2) return 'conic-gradient(from 200deg, #F1F5F9, #64748B, #FFFFFF, #64748B, #F1F5F9)';
+    if (rank === 3) return 'conic-gradient(from 200deg, #FF9E6D, #991B00, #FFD2BD, #991B00, #FF9E6D)';
+    return 'conic-gradient(from 200deg, #FF4D00, #1C202E, rgba(255,77,0,0.45), #1C202E, #FF4D00)';
 };
 
 const RankAvatar: React.FC<{ name: string; rank: number; size: string }> = ({ name, rank, size }) => {
@@ -844,15 +889,15 @@ const RankAvatar: React.FC<{ name: string; rank: number; size: string }> = ({ na
     );
 };
 
-// Rank plate — gold foil stamped on wine
+// Rank plate — molten ember stamped on obsidian
 const RankBadge: React.FC<{ rank: number; big?: boolean }> = ({ rank, big = false }) => (
     <span
-        className={`${big ? 'w-12 h-12 text-xl' : 'w-9 h-9 text-base sm:w-11 sm:h-11 sm:text-lg'} rounded-xl font-gaming shrink-0 flex items-center justify-center text-wine-950`}
+        className={`${big ? 'w-12 h-12 text-xl' : 'w-9 h-9 text-base sm:w-11 sm:h-11 sm:text-lg'} rounded-xl font-gaming shrink-0 flex items-center justify-center text-white`}
         dir="ltr"
         style={{
-            background: 'linear-gradient(150deg, #FFF3D6 0%, #E3B341 42%, #B8860B 72%, #F7E3AE 100%)',
-            textShadow: '0 1px 0 rgba(255,255,255,0.45)',
-            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6), inset 0 -3px 0 rgba(0,0,0,0.35), 0 6px 16px -6px rgba(227,179,65,0.75)',
+            background: 'linear-gradient(150deg, #FF8A4C 0%, #FF4D00 48%, #991B00 100%)',
+            textShadow: '0 1px 2px rgba(0,0,0,0.55)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -3px 0 rgba(0,0,0,0.4), 0 6px 16px -6px rgba(255,77,0,0.75)',
         }}
     >
         {rank}
@@ -862,33 +907,25 @@ const RankBadge: React.FC<{ rank: number; big?: boolean }> = ({ rank, big = fals
 // Special alert tiers — سلّم أعمدة معدنية: ارتفاع العمود هو قوّة الأليرت، والمبلغ فوقه
 type Tier = { v: number; c: string; h: number };
 const TIERS: Tier[] = [
-    { v: 50, c: '#BE7B3E', h: 30 },
-    { v: 100, c: '#C8CED6', h: 40 },
-    { v: 200, c: '#E3B341', h: 50 },
-    { v: 300, c: '#57B6D9', h: 62 },
-    { v: 500, c: '#A25AD6', h: 75 },
-    { v: 1000, c: '#C9304C', h: 88 },
+    { v: 50, c: '#CBD5E1', h: 30 },
+    { v: 100, c: '#FF8A4C', h: 42 },
+    { v: 200, c: '#FF4D00', h: 54 },
+    { v: 300, c: '#FF2A00', h: 66 },
+    { v: 500, c: '#FF6B35', h: 78 },
+    { v: 1000, c: '#FF1E00', h: 90 },
 ];
 
-// Clásico editions — شعارات مخصّصة. w/h مضبوطة على نسبة كل SVG: ملف مدريد فيه
-// هوامش شفافة فوق وتحت (viewBox أصغر من width/height)، فلولاه يظهر أصغر من الباركا.
-type Special = { v: number; c: string; img: string; ar: string; en: string; w: number; h: number };
-const SPECIALS: Special[] = [
-    { v: 88, c: '#D6E2EA', img: 'real-madrid-2.svg', ar: 'مدريد', en: 'MADRID', w: 54, h: 106 },
-    { v: 94, c: '#B4264A', img: 'fc-barcelona.svg', ar: 'برشلونة', en: 'BARCELONA', w: 70, h: 70 },
-];
-
-const AlertTiers: React.FC<{ title: string; note: string; clasico: string; lang: Language }> = ({ title, note, clasico, lang }) => {
+const AlertTiers: React.FC<{ title: string; note: string; lang: Language }> = ({ title, note, lang }) => {
     const ar = lang === 'ar';
     return (
-        <div className="mt-6 rounded-[26px] border border-gold/15 bg-wine-950/70 px-4 py-6 sm:px-6 md:px-7 md:py-7 overflow-hidden">
+        <div className="mt-6 rounded-[26px] border border-gold/20 bg-wine-950/85 px-4 py-6 sm:px-6 md:px-7 md:py-7 overflow-hidden">
             <div className="flex items-center justify-center gap-3">
                 <span className="tier-head-line" aria-hidden="true" />
-                <p className="text-center text-[10px] md:text-[11px] font-black text-gold/60 tracking-[0.3em] uppercase">{title}</p>
+                <p className="text-center text-[10px] md:text-[11px] font-black text-gold-light/70 tracking-[0.3em] uppercase">{title}</p>
                 <span className="tier-head-line" aria-hidden="true" />
             </div>
             <p className="text-center text-[11px] md:text-xs text-white/40 font-bold mt-2.5 mb-6">
-                {ar ? 'المبالغ بالدولار الأمريكي' : 'Amounts in US dollars'}
+                {ar ? 'المبالغ بالدولار الأمريكي عبر دكان' : 'Amounts in US dollars via Dokan'}
             </p>
             <div className="tier-ladder" dir="ltr">
                 <span className="tier-ground" aria-hidden="true" />
@@ -896,7 +933,7 @@ const AlertTiers: React.FC<{ title: string; note: string; clasico: string; lang:
                     const top = i === TIERS.length - 1;
                     const usd = tr.v.toLocaleString('en-US');
                     return (
-                        <a key={tr.v} href="https://streamlabs.com/xlxwi/tip" target="_blank" rel="noopener noreferrer"
+                        <a key={tr.v} href="https://tip.dokan.sa/otnxx" target="_blank" rel="noopener noreferrer"
                             className="tier-col"
                             style={{ '--tc': tr.c, '--h': `${tr.h}%`, animationDelay: `${i * 85}ms` } as React.CSSProperties}
                             title={ar ? `أليرت ${usd} دولار` : `${usd} dollar alert`}
@@ -909,35 +946,6 @@ const AlertTiers: React.FC<{ title: string; note: string; clasico: string; lang:
                             </span>
                             <span className="tier-plinth" aria-hidden="true" />
                         </a>
-                    );
-                })}
-            </div>
-            <div className="tier-duel-head">
-                <span className="tier-head-line" aria-hidden="true" />
-                <p className="text-center text-[10px] md:text-[11px] font-black text-gold/55 tracking-[0.3em] uppercase">{clasico}</p>
-                <span className="tier-head-line" aria-hidden="true" />
-            </div>
-            <div className="tier-duel">
-                {SPECIALS.map((sp, i) => {
-                    const usd = sp.v.toLocaleString('en-US');
-                    const name = ar ? sp.ar : sp.en;
-                    return (
-                        <React.Fragment key={sp.img}>
-                            {i > 0 && <span className="tier-clash" aria-hidden="true"><b>×</b></span>}
-                            <a href="https://streamlabs.com/xlxwi/tip" target="_blank" rel="noopener noreferrer"
-                                className="tier-crest" style={{ '--tc': sp.c } as React.CSSProperties}
-                                title={ar ? `أليرت ${name} ${usd} دولار` : `${name} ${usd} dollar alert`}
-                                aria-label={ar ? `أليرت ${name} ${usd} دولار` : `${name} alert ${usd} dollars`}>
-                                <span className="tier-crest-mark" aria-hidden="true">
-                                    <img src={sp.img} alt="" width={sp.w} height={sp.h} loading="lazy" decoding="async"
-                                        style={{ width: sp.w, height: sp.h }} />
-                                </span>
-                                <span className="tier-crest-text">
-                                    <span className="tier-crest-amount font-heading" dir="ltr"><i>$</i>{usd}</span>
-                                    <span className="tier-crest-name">{name}</span>
-                                </span>
-                            </a>
-                        </React.Fragment>
                     );
                 })}
             </div>
@@ -1015,153 +1023,173 @@ const DonateGate: React.FC<{
 
 const SupportArena: React.FC<{ lang: Language; supporters: Supporter[] }> = ({ lang, supporters }) => {
     const t = TRANSLATIONS[lang] as any;
-    const [source, setSource] = useState<TipSource>('streamlabs');
-    const [tab, setTab] = useState<TipInterval>('all');
+    const source: TipSource = 'dokan';
     const [board, setBoard] = useState<TipDonor[] | null>(null);
     useEffect(() => {
         let dead = false;
-        setBoard(null);
-        getTipLeaderboard(source, tab).then(list => {
+        getTipLeaderboard(source, 'all').then(list => {
             if (dead) return;
             if (list.length) setBoard(list);
-            else setBoard(supporters.slice(0, 10).map((s, i) => ({ name: s.name, rank: i + 1 })));
-        }).catch(() => { if (!dead) setBoard([]); });
+            else if (supporters.length) setBoard(supporters.slice(0, 10).map((s, i) => ({ name: s.name, rank: i + 1 })));
+            else setBoard(DOKAN_FALLBACK_DONORS);
+        }).catch(() => {
+            if (!dead) setBoard(supporters.length ? supporters.slice(0, 10).map((s, i) => ({ name: s.name, rank: i + 1 })) : DOKAN_FALLBACK_DONORS);
+        });
         return () => { dead = true; };
-    }, [source, tab, supporters]);
+    }, [supporters]);
     const top3 = (board || []).slice(0, 3);
     const rows = (board || []).slice(3);
     const podiumOrder = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
     const stepH = ['h-[74px] sm:h-[92px]', 'h-[104px] sm:h-[128px]', 'h-[58px] sm:h-[72px]'];
-    const tabs: { id: TipInterval; ar: string; en: string }[] = [
-        { id: 'week', ar: 'أسبوعي', en: 'WEEKLY' },
-        { id: 'month', ar: 'شهري', en: 'MONTHLY' },
-        { id: 'all', ar: 'الكل', en: 'ALL TIME' },
-    ];
-    const sources: { id: TipSource; ar: string; en: string; mark: string }[] = [
-        { id: 'streamlabs', ar: t.sourceStreamlabs, en: 'STREAMLABS', mark: 'streamlabs-mark.webp' },
-        { id: 'dokan', ar: t.sourceDokan, en: 'DOKAN', mark: 'dokan-mark.webp' },
-    ];
     return (
         <div className="w-full">
-            {/* gates — true brand identities from official logos */}
-            <div className="relative">
+            {/* زر الدعم عبر دكان بجانب ترتيب أكثر الداعمين */}
+            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                 <div className="absolute -top-10 right-0 w-64 h-64 rounded-full animate-aurora pointer-events-none" aria-hidden="true"
-                    style={{ background: 'radial-gradient(circle, rgba(227,179,65,0.18) 0%, rgba(227,179,65,0.07) 40%, transparent 68%)' }} />
-                <div className="absolute -bottom-10 left-0 w-72 h-72 rounded-full animate-aurora pointer-events-none" style={{ animationDelay: '-7s', background: 'radial-gradient(circle, rgba(194,30,58,0.24) 0%, rgba(194,30,58,0.09) 40%, transparent 68%)' }} aria-hidden="true" />
-                {/* locked direction: Streamlabs always right, Dokan always left */}
-                <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-5" dir="rtl">
-                    <DonateGate lang={lang} title="STREAMLABS" url="https://streamlabs.com/xlxwi/tip" color="#E3B341" markImg="streamlabs-gate.webp"
-                        label={lang === 'en' ? 'PAYPAL • TIP' : 'ستريم لابس'} secure={lang === 'en' ? 'SECURE' : 'آمن'} cta={lang === 'en' ? 'Support the stream' : 'ادعم البث'} />
-                    <DonateGate lang={lang} title="DOKAN" url="https://tip.dokan.sa/xlxwi" color="#C21E3A" color2="#E3B341" markImg="dokan-gate.webp"
-                        label={lang === 'en' ? 'DOKAN • TIP' : 'دكان • دعم'}
-                        secure={lang === 'en' ? 'SECURE' : 'آمن'} cta={lang === 'en' ? 'Donate via Dokan' : 'ادعم عبر دكان'} />
-                </div>
-            </div>
+                    style={{ background: 'radial-gradient(circle, rgba(255,77,0,0.20) 0%, rgba(255,77,0,0.06) 40%, transparent 68%)' }} />
+                <div className="absolute -bottom-10 left-0 w-72 h-72 rounded-full animate-aurora pointer-events-none" style={{ animationDelay: '-7s', background: 'radial-gradient(circle, rgba(255,30,0,0.22) 0%, rgba(255,30,0,0.08) 40%, transparent 68%)' }} aria-hidden="true" />
 
-            {/* hall of legends — live leaderboard, names + rank only */}
-            <div className="mt-6 md:mt-8 rounded-[26px] border border-gold/15 bg-wine-950/95 overflow-hidden">
-                <div className="h-[3px] bg-gradient-to-l from-gold-pale via-gold to-crimson" />
-                <div className="p-5 sm:p-7">
-                    <div className="text-center mb-5">
-                        <p className={`text-3xl sm:text-4xl leading-tight gold-foil ${lang === 'en' ? 'font-gaming tracking-wide' : 'font-heading font-black'}`} dir={lang === 'en' ? 'ltr' : 'rtl'}>
-                            {lang === 'en' ? 'HALL OF LEGENDS' : t.hallTitle}
-                        </p>
-                        <p className="text-xs sm:text-sm font-black text-gold/45 mt-1.5">{t.hallSub}</p>
-                    </div>
+                {/* العمود الأول: بوابة الدعم (دكان) */}
+                <div className="lg:col-span-5 flex flex-col gap-4 relative">
+                    <DonateGate lang={lang} title="DOKAN" url="https://tip.dokan.sa/otnxx" color="#FF4D00" color2="#FF1E00" markImg="dokan-gate.webp"
+                        label={lang === 'en' ? 'DOKAN • OFFICIAL TIP' : 'دكان • الدعم الرسمي'}
+                        secure={lang === 'en' ? 'SECURE' : 'آمن'} cta={lang === 'en' ? 'Donate via Dokan' : 'ادعم oTnxx عبر دكان'} />
 
-                    {/* source tabs — نفس الوجو، مرقّعة على طراز مربعات الدعم */}
-                    <div className="flex justify-center mb-3">
-                        <div className="inline-flex rounded-2xl border border-gold/20 bg-gradient-to-b from-black/65 to-wine-950/80 p-1.5 gap-1.5 shadow-[inset_0_1px_0_rgba(255,243,214,0.08)]" role="tablist" aria-label="Leaderboard source">
-                            {sources.map(sr => {
-                                const on = source === sr.id;
-                                return (
-                                    <button key={sr.id} role="tab" aria-selected={on} onClick={() => setSource(sr.id)}
-                                        className={`inline-flex items-center gap-2.5 px-3.5 sm:px-5 py-2 rounded-xl text-[11px] sm:text-xs font-black tracking-widest uppercase transition-all duration-300 active:scale-95 ${on ? 'text-wine-950' : 'text-white/50 hover:text-gold-light'}`}
-                                        style={on ? { background: 'linear-gradient(150deg, #FFF3D6, #E3B341 55%, #B8860B)', boxShadow: '0 8px 24px -8px rgba(227,179,65,0.9), inset 0 1px 0 rgba(255,255,255,0.55)' } : undefined}>
-                                        <span className={`w-[26px] h-[26px] rounded-[9px] overflow-hidden shrink-0 transition-all duration-300 ${on ? 'ring-[1.5px] ring-wine-950/50 shadow-[0_0_16px_-2px_rgba(255,243,214,0.85)]' : 'ring-1 ring-gold/25 opacity-80 hover:opacity-100'}`}>
-                                            <img src={sr.mark} alt="" aria-hidden="true" loading="lazy" className="w-full h-full object-cover" />
-                                        </span>
-                                        {lang === 'en' ? sr.en : sr.ar}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    {/* interval tabs */}
-                    <div className="flex justify-center mb-6">
-                        <div className="inline-flex rounded-2xl border border-gold/15 bg-black/50 p-1 gap-1" role="tablist" aria-label="Leaderboard interval">
-                            {tabs.map(tb => {
-                                const on = tab === tb.id;
-                                return (
-                                    <button key={tb.id} role="tab" aria-selected={on} onClick={() => setTab(tb.id)}
-                                        className={`px-5 sm:px-7 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all duration-300 active:scale-95 ${on ? 'text-wine-950' : 'text-white/55 hover:text-white'}`}
-                                        style={on ? { background: 'linear-gradient(150deg, #F7E3AE, #E3B341 55%, #B8860B)', boxShadow: '0 6px 20px -6px rgba(227,179,65,0.8)' } : undefined}>
-                                        {lang === 'en' ? tb.en : tb.ar}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    {board === null ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3" aria-hidden="true">
-                            {Array.from({ length: 6 }).map((_, i) => (
-                                <div key={i} className="flex items-center gap-3 rounded-2xl border border-gold/[0.12] bg-white/[0.02] p-3 animate-pulse">
-                                    <span className="w-11 h-11 rounded-xl bg-gradient-to-l from-gold/30 via-gold/10 to-crimson/25" />
-                                    <span className="h-4 rounded-lg bg-white/10 flex-1" />
+                    <div className="rounded-[24px] border border-gold/15 bg-wine-900/85 p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                        <div className="space-y-4">
+                            <div className="flex items-start gap-3.5">
+                                <span className="w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 flex items-center justify-center text-gold-light shrink-0">
+                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <p className="text-sm font-black text-white">{lang === 'ar' ? 'أليرت فوري على البث' : 'Instant On-Stream Alert'}</p>
+                                    <p className="text-[11.5px] font-medium text-white/50 mt-0.5 leading-relaxed">{lang === 'ar' ? 'يظهر اسمك ورسالتك مباشرة أثناء البث على كيك مع تنبيه صوتي مميز' : 'Your name & message appear live during the Kick stream with an alert'}</p>
                                 </div>
-                            ))}
+                            </div>
+
+                            <div className="flex items-start gap-3.5">
+                                <span className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-gold-light shrink-0">
+                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <p className="text-sm font-black text-white">{lang === 'ar' ? 'دفع آمن ومعتمد 100%' : '100% Secure Checkout'}</p>
+                                    <p className="text-[11.5px] font-medium text-white/50 mt-0.5 leading-relaxed">{lang === 'ar' ? 'بوابة دكان الرسمية الموثوقة لجميع وسائل الدفع المحلية والعالمية' : 'Official Dokan gateway supporting local and international payments'}</p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-3.5">
+                                <span className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-gold-light shrink-0">
+                                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <p className="text-sm font-black text-white">{lang === 'ar' ? 'تخليد اسمك في قائمة الشرف' : 'Featured on Top Supporters'}</p>
+                                    <p className="text-[11.5px] font-medium text-white/50 mt-0.5 leading-relaxed">{lang === 'ar' ? 'أعلى الداعمين يعتلون منصة الصدارة في صفحة oTnxx الرسمية' : 'Top contributors are showcased on the oTnxx official podium'}</p>
+                                </div>
+                            </div>
                         </div>
-                    ) : board.length > 0 ? (
-                        <div key={`${source}-${tab}`}>
-                            {/* static 3D podium — names only */}
-                            <div className="flex items-end justify-center gap-2 sm:gap-5 [perspective:800px] mb-6" dir="ltr">
-                                {podiumOrder.map((d, i) => {
-                                    const rank = i === 1 ? 1 : i === 0 ? 2 : 3;
-                                    return (
-                                        <div key={`${source}-${tab}-${d.rank}-${d.name}`} className="flex flex-col items-center w-[30%] max-w-[190px] animate-fade-in-up" style={{ animationDelay: `${i * 90}ms` }}>
-                                            <RankAvatar name={d.name} rank={d.rank} size={rank === 1 ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-11 h-11 sm:w-14 sm:h-14'} />
-                                            <p className="text-white font-black text-xs sm:text-sm truncate max-w-full mt-2" dir="auto">{d.name}</p>
-                                            <div className={`${stepH[i]} w-full mt-2 rounded-t-xl border-x border-t border-gold/20 relative overflow-hidden [transform:rotateX(8deg)] origin-bottom`}
-                                                style={{ background: rank === 1
-                                                    ? 'linear-gradient(to bottom, rgba(227,179,65,0.42), rgba(184,134,11,0.14) 60%, rgba(0,0,0,0.4))'
-                                                    : 'linear-gradient(to bottom, rgba(194,30,58,0.30), rgba(227,179,65,0.16) 60%, rgba(0,0,0,0.4))' }}>
-                                                <div className="absolute inset-0 bg-gradient-to-b from-white/[0.08] to-transparent" />
-                                                <span className="absolute inset-0 flex items-start justify-center pt-2 font-gaming text-2xl sm:text-3xl text-gold/45" dir="ltr">{d.rank}</span>
+
+                        <div className="pt-3 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[11px] font-black text-white/50">{lang === 'ar' ? 'طرق الدفع' : 'Payment Methods'}</span>
+                            <div className="flex flex-wrap items-center gap-1.5" dir="ltr">
+                                {['Apple Pay', 'Mada', 'Visa', 'STC Pay'].map(pm => (
+                                    <span key={pm} className="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-gold/20 text-[10px] font-black text-gold-light">
+                                        {pm}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* العمود الثاني: ترتيب أكثر الداعمين (بجانب زر الدعم) */}
+                <div className="lg:col-span-7 rounded-[26px] border border-gold/20 bg-wine-950/95 overflow-hidden relative flex flex-col">
+                    <div className="h-[3px] bg-gradient-to-l from-gold-pale via-gold to-crimson" />
+                    <div className="p-5 sm:p-6 flex-1 flex flex-col">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                            <div>
+                                <p className={`text-2xl sm:text-3xl leading-tight gold-foil ${lang === 'en' ? 'font-gaming tracking-wide' : 'font-heading font-black'}`} dir={lang === 'en' ? 'ltr' : 'rtl'}>
+                                    {lang === 'en' ? 'TOP SUPPORTERS' : t.hallTitle}
+                                </p>
+                                <p className="text-xs font-bold text-gold-light/55 mt-1">{t.hallSub}</p>
+                            </div>
+                            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gold/25 bg-gold/10 text-[11px] font-black text-gold-light">
+                                <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+                                {lang === 'en' ? 'DOKAN • TOP 10' : 'دكان • قائمة الشرف'}
+                            </span>
+                        </div>
+
+                        {board === null ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 my-auto" aria-hidden="true">
+                                {Array.from({ length: 6 }).map((_, i) => (
+                                    <div key={i} className="flex items-center gap-3 rounded-2xl border border-gold/[0.12] bg-white/[0.02] p-3 animate-pulse">
+                                        <span className="w-11 h-11 rounded-xl bg-gradient-to-l from-gold/30 via-gold/10 to-crimson/25" />
+                                        <span className="h-4 rounded-lg bg-white/10 flex-1" />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : board.length > 0 ? (
+                            <div key={source} className="flex-1 flex flex-col justify-center">
+                                {/* static 3D podium — names only */}
+                                <div className="flex items-end justify-center gap-2 sm:gap-4 [perspective:800px] mb-5" dir="ltr">
+                                    {podiumOrder.map((d, i) => {
+                                        const rank = i === 1 ? 1 : i === 0 ? 2 : 3;
+                                        return (
+                                            <div key={`${source}-${d.rank}-${d.name}`} className="flex flex-col items-center w-[30%] max-w-[175px] animate-fade-in-up" style={{ animationDelay: `${i * 90}ms` }}>
+                                                <RankAvatar name={d.name} rank={d.rank} size={rank === 1 ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-11 h-11 sm:w-14 sm:h-14'} />
+                                                <p className="text-white font-black text-xs sm:text-sm truncate max-w-full mt-2" dir="auto">{d.name}</p>
+                                                <div className={`${stepH[i]} w-full mt-2 rounded-t-xl border-x border-t border-gold/25 relative overflow-hidden [transform:rotateX(8deg)] origin-bottom`}
+                                                    style={{ background: rank === 1
+                                                        ? 'linear-gradient(to bottom, rgba(255,77,0,0.45), rgba(153,27,0,0.18) 60%, rgba(0,0,0,0.45))'
+                                                        : 'linear-gradient(to bottom, rgba(255,30,0,0.28), rgba(255,77,0,0.14) 60%, rgba(0,0,0,0.45))' }}>
+                                                    <div className="absolute inset-0 bg-gradient-to-b from-white/[0.08] to-transparent" />
+                                                    <span className="absolute inset-0 flex items-start justify-center pt-2 font-gaming text-2xl sm:text-3xl text-gold-light/60" dir="ltr">{d.rank}</span>
+                                                </div>
                                             </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                            {/* ranks wall — name + rank only, 2×2 on mobile */}
-                            {rows.length > 0 && (
-                                <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                                    {rows.map((d, i) => (
-                                        <div key={`${source}-${tab}-${d.rank}-${d.name}`}
-                                            className="group flex items-center gap-2 sm:gap-3 rounded-2xl border border-gold/[0.14] bg-white/[0.03] p-2.5 sm:p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/55 hover:shadow-[0_14px_36px_-12px_rgba(227,179,65,0.45)] animate-fade-in-up"
-                                            style={{ animationDelay: `${Math.min(i * 60, 420)}ms` }}>
-                                            <RankBadge rank={d.rank} />
-                                            <p className="flex-1 min-w-0 text-xs sm:text-[15px] font-black text-white truncate" dir="auto">{d.name}</p>
-                                            <span className="hidden sm:block text-[9px] font-black tracking-[0.2em] text-gold/35 uppercase shrink-0" dir="ltr">RANK #{d.rank}</span>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
-                            )}
-                        </div>
-                    ) : (
-                        <div className="rounded-2xl border border-dashed border-gold/35 bg-gold/[0.04] p-6 sm:p-8 text-center">
-                            <div className="mx-auto w-16 h-16 rounded-[20px] bg-gradient-to-b from-gold/25 to-crimson/10 border border-gold/40 flex items-center justify-center">
-                                <svg className="w-8 h-8 text-gold-light" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}><path strokeLinecap="round" strokeLinejoin="round" d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 01-10 0V4zm0 0H4v2a3 3 0 003 3m10-5h3v2a3 3 0 01-3 3" /></svg>
+                                {/* ranks wall — name + rank only, 2×2 on mobile */}
+                                {rows.length > 0 && (
+                                    <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
+                                        {rows.map((d, i) => {
+                                            const isOddLast = rows.length % 2 === 1 && i === rows.length - 1;
+                                            return (
+                                            <div key={`${source}-${d.rank}-${d.name}`}
+                                                className={`group flex items-center gap-2 sm:gap-3 rounded-2xl border border-gold/[0.14] bg-white/[0.03] p-2.5 sm:p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/55 hover:shadow-[0_14px_36px_-12px_rgba(255,77,0,0.45)] animate-fade-in-up ${isOddLast ? 'col-span-2' : ''}`}
+                                                style={{ animationDelay: `${Math.min(i * 60, 420)}ms` }}>
+                                                <RankBadge rank={d.rank} />
+                                                <p className="flex-1 min-w-0 text-xs sm:text-[14px] font-black text-white truncate" dir="auto">{d.name}</p>
+                                                <span className="hidden sm:block text-[9px] font-black tracking-[0.2em] text-gold-light/40 uppercase shrink-0" dir="ltr">#{d.rank}</span>
+                                            </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
                             </div>
-                            <p className="text-white font-black mt-4">{lang === 'en' ? 'Be the first legend' : 'كن أول أسطورة تدعم البث'}</p>
-                            <p className="text-white/40 text-xs font-medium mt-1">{lang === 'en' ? 'Your name will be written in gold' : 'اسمك سيُكتب هنا بالذهب'}</p>
-                        </div>
-                    )}
+                        ) : (
+                            <div className="rounded-2xl border border-dashed border-gold/35 bg-gold/[0.04] p-6 sm:p-8 text-center my-auto">
+                                <div className="mx-auto w-16 h-16 rounded-[20px] bg-gradient-to-b from-gold/25 to-crimson/10 border border-gold/40 flex items-center justify-center">
+                                    <svg className="w-8 h-8 text-gold-light" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6}><path strokeLinecap="round" strokeLinejoin="round" d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 01-10 0V4zm0 0H4v2a3 3 0 003 3m10-5h3v2a3 3 0 01-3 3" /></svg>
+                                </div>
+                                <p className="text-white font-black mt-4">{lang === 'en' ? 'Be the first legend' : 'كن أول داعم يتصدر القائمة'}</p>
+                                <p className="text-white/45 text-xs font-medium mt-1">{lang === 'en' ? 'No public supporters recorded for this period yet' : 'لا توجد أسماء ظاهرة لهذه الفترة في دكان حالياً'}</p>
+                                <a href="https://tip.dokan.sa/otnxx" target="_blank" rel="noopener noreferrer"
+                                    className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-b from-gold-light to-gold text-white text-xs font-black shadow-[0_8px_22px_-6px_rgba(255,77,0,0.75)] hover:brightness-110 active:scale-95 transition-all">
+                                    {lang === 'en' ? 'Support via Dokan' : 'ادعم الآن عبر دكان'}
+                                </a>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 
-            <AlertTiers lang={lang} title={t.tiersTitle} clasico={t.tiersClasico} note={lang === 'en' ? 'Donations are non-refundable' : 'التبرعات غير قابلة للاسترداد'} />
+            <AlertTiers lang={lang} title={t.tiersTitle} note={lang === 'en' ? 'Donations are non-refundable' : 'التبرعات غير قابلة للاسترداد'} />
         </div>
     );
 };
@@ -1175,10 +1203,10 @@ export default function App() {
     /* الأرقام مبدوءة على آخر قراءة موثّقة: كرت ما يطلع فاضي أبداً — لا قبل
        وصول الرد ولا لو فشل (إنستغرام يحجب عناوين السحابة كثيراً). */
     const [socialStats, setSocialStats] = useState<Record<string, string>>({
-        'KICK': formatFollowerCount(FALLBACK.kick!), 'Snapchat': formatFollowerCount(FALLBACK.snapchat!),
-        'Instagram': formatFollowerCount(FALLBACK.instagram!), 'TikTok': formatFollowerCount(FALLBACK.tiktok!),
-        'X': formatFollowerCount(FALLBACK.twitter!), 'WhatsApp': formatFollowerCount(FALLBACK.whatsapp!),
-        'Discord': formatFollowerCount(FALLBACK.discord!)
+        'KICK': formatFollowerCount(FALLBACK.kick!) || '—', 'Snapchat': formatFollowerCount(FALLBACK.snapchat!) || '—',
+        'Instagram': formatFollowerCount(FALLBACK.instagram!) || '—', 'TikTok': formatFollowerCount(FALLBACK.tiktok!) || '—',
+        'YouTube': formatFollowerCount(FALLBACK.youtube!) || '—', 'WhatsApp': formatFollowerCount(FALLBACK.whatsapp!),
+        'Discord': formatFollowerCount(FALLBACK.discord!) || '—'
     });
     /** الأرقام الخام لكل منصة — تُجمع في "مجموع المتابعين" بالمربع الأول */
     const [socialRaw, setSocialRaw] = useState<Record<string, number>>({});
@@ -1229,7 +1257,7 @@ export default function App() {
 
             const seo = seoRes.data;
             if (seo) {
-                document.title = seo.title || "xlxwi Stream Hub";
+                document.title = seo.title || "oTnxx Stream Hub";
                 const setMeta = (name: string, content: string, isProperty = false) => {
                     if (!content) return;
                     const attr = isProperty ? 'property' : 'name';
@@ -1238,7 +1266,7 @@ export default function App() {
                     meta.setAttribute('content', content);
                 };
                 setMeta('description', seo.description);
-                setMeta('keywords', seo.keywords || 'xlxwi, علي الهاشمي, كلان ليفل ون, Kick, Streamer');
+                setMeta('keywords', seo.keywords || 'oTnxx, Kick, Streamer, Gaming, Community');
                 setMeta('og:title', seo.title, true);
                 setMeta('og:description', seo.description, true);
             }
@@ -1297,13 +1325,13 @@ export default function App() {
     }, []);
     // Live social counters — dedicated 5-minute loop + instant cache paint (API-style)
     useEffect(() => {
-        const apply = (stats: { kick?: number; instagram?: number; tiktok?: number; twitter?: number; discord?: number; snapchat?: number; whatsapp?: number }) => {
+        const apply = (stats: { kick?: number; instagram?: number; tiktok?: number; youtube?: number; discord?: number; snapchat?: number; whatsapp?: number }) => {
             setSocialStats(prev => ({
                 ...prev,
                 'KICK': formatFollowerCount(stats.kick || 0) || prev['KICK'],
                 'Instagram': formatFollowerCount(stats.instagram || 0) || prev['Instagram'],
                 'TikTok': formatFollowerCount(stats.tiktok || 0) || prev['TikTok'],
-                'X': formatFollowerCount(stats.twitter || 0) || prev['X'],
+                'YouTube': formatFollowerCount(stats.youtube || 0) || prev['YouTube'],
                 'Discord': formatFollowerCount(stats.discord || 0) || prev['Discord'],
                 'Snapchat': formatFollowerCount(stats.snapchat || 0) || prev['Snapchat'],
                 'WhatsApp': formatFollowerCount(stats.whatsapp || 0) || prev['WhatsApp'],
@@ -1353,7 +1381,7 @@ export default function App() {
     }, []);
 
     const totalFollowers = useMemo(
-        () => ['kick', 'instagram', 'tiktok', 'twitter', 'discord', 'snapchat', 'whatsapp']
+        () => ['kick', 'instagram', 'tiktok', 'youtube', 'discord', 'snapchat', 'whatsapp']
             .reduce((sum, platform) => sum + (socialRaw[platform] || 0), 0),
         [socialRaw],
     );
@@ -1369,12 +1397,12 @@ export default function App() {
     useEffect(() => {
         const cards = [
             { ...KICK_SOCIAL, followerCount: socialStats['KICK'] },
-            createSocialLink('snapchat', 'https://www.snapchat.com/@xlxwiii', socialStats['Snapchat'], 'يوميات حصرية وتغطيات خاصة'),
-            createSocialLink('instagram', 'https://www.instagram.com/3.4i/', socialStats['Instagram'], 'صور وكواليس حصرية'),
-            createSocialLink('tiktok', 'https://www.tiktok.com/@xlxwi', socialStats['TikTok'], 'أقوى المقاطع والتحديات'),
-            createSocialLink('twitter', 'https://x.com/xlxwi', socialStats['X'], 'أخبار وتحديثات سريعة'),
-            createSocialLink('whatsapp', 'https://www.whatsapp.com/channel/0029VadcjLc4Y9lnhHoOAw0a', socialStats['WhatsApp'], 'تواصل مباشر وتنبيهات البث'),
-            createSocialLink('discord', 'https://discord.gg/tmfx', socialStats['Discord'], 'بيت كلان ليفل ون'),
+            createSocialLink('instagram', 'https://www.instagram.com/otnxx/', socialStats['Instagram'], 'صور وكواليس حصرية'),
+            createSocialLink('tiktok', 'https://www.tiktok.com/@otnxx_', socialStats['TikTok'], 'أقوى المقاطع والتحديات'),
+            createSocialLink('youtube', 'https://www.youtube.com/@otnxx_', socialStats['YouTube'], 'مقاطع وملخصات البثوث'),
+            createSocialLink('whatsapp', 'https://www.whatsapp.com/channel/0029VbAsFrWFnSzBqgRyed1Z', socialStats['WhatsApp'], 'تواصل مباشر وتنبيهات البث'),
+            createSocialLink('discord', 'https://discord.gg/oTnxx', socialStats['Discord'], 'مجتمع oTnxx الرسمي'),
+            createSocialLink('snapchat', 'https://www.snapchat.com/@otnxx6', socialStats['Snapchat'], 'يوميات حصرية وتغطيات خاصة'),
         ];
         setPlatformTotal(cards.length);
         setSocials(cards.filter(Boolean) as SocialLink[]);
@@ -1396,7 +1424,7 @@ export default function App() {
     // آخر بث حي ناجح — يُخزَّن لثلاث ساعات فقط، فينطفي القسم تلقائياً بعدها لو طالت المدة
     useEffect(() => {
         if (!streamInfo.isLive || !streamInfo.title) return;
-        try { localStorage.setItem(`xlxwi_stream_${CHANNEL_SLUG}`, JSON.stringify({ ...streamInfo, cachedAt: Date.now() })); } catch { /* التخزين ممتلئ */ }
+        try { localStorage.setItem(`otnxx_stream_${CHANNEL_SLUG}`, JSON.stringify({ ...streamInfo, cachedAt: Date.now() })); } catch { /* التخزين ممتلئ */ }
     }, [streamInfo]);
     const t = TRANSLATIONS[lang];
 
@@ -1472,7 +1500,7 @@ export default function App() {
             setClips(Array.isArray(clipsArray) ? clipsArray.slice(0, 3) : []);
         } catch (err) {
             // فشل الجلب لا يكسر الصفحة — الأرقام تبقى على آخر قيمة معروضة
-            console.warn('[xlxwi] kick status fetch failed', err);
+            console.warn('[oTnxx] kick status fetch failed', err);
         }
     }, []);
 
@@ -1489,7 +1517,7 @@ export default function App() {
     }, [fetchKickStatus]);
 
     const handleShare = async () => {
-        const shareUrl = "https://kick.com/xlxwi";
+        const shareUrl = "https://kick.com/otnxx";
         if (navigator.share) { try { await navigator.share({ title: t.shareTitle, text: t.shareText, url: shareUrl }); } catch { /* dismissed */ } }
         else { try { await navigator.clipboard.writeText(shareUrl); } catch { /* clipboard blocked */ } alert(t.copied); }
     };
@@ -1605,20 +1633,20 @@ export default function App() {
                     {/* ===== NAV — urgent edition ===== */}
                     <header className="sticky top-2 md:top-5 z-50">
                         <div className="absolute -top-8 inset-x-8 h-16 rounded-full pointer-events-none" aria-hidden="true"
-                            style={{ background: 'radial-gradient(ellipse 60% 100% at 50% 50%, rgba(227,179,65,0.16) 0%, transparent 70%)' }} />
-                        <nav className="relative flex items-center justify-between gap-2 px-3 sm:px-4 md:px-6 py-2.5 rounded-2xl bg-wine-900/92 border border-gold/15 shadow-[0_18px_50px_rgba(0,0,0,0.55)] overflow-hidden" aria-label="Main">
+                            style={{ background: 'radial-gradient(ellipse 60% 100% at 50% 50%, rgba(255,77,0,0.18) 0%, transparent 70%)' }} />
+                        <nav className="relative flex items-center justify-between gap-2 px-3 sm:px-4 md:px-6 py-2.5 rounded-2xl bg-wine-900/92 border border-gold/20 shadow-[0_18px_50px_rgba(0,0,0,0.65)] overflow-hidden" aria-label="Main">
                             <span className="absolute top-0 inset-x-10 h-[2px] rounded-full bg-gradient-to-r from-transparent via-gold/80 to-transparent pointer-events-none" aria-hidden="true" />
                             <a href="#top" className="nav-brand group flex items-center gap-2.5 shrink-0 min-w-0">
-                                <span className="relative w-10 h-10 rounded-[14px] overflow-hidden border border-gold/45 bg-wine-950 shadow-[0_0_20px_rgba(227,179,65,0.35)] shrink-0 block transition-transform duration-500 group-hover:scale-105">
-                                    <img src={branding.profileImage} alt="xlxwi logo" className="w-full h-full object-cover" />
-                                    <span className={`absolute bottom-1 end-1 w-2 h-2 rounded-full ring-2 ring-wine-950 ${streamInfo.isLive ? 'bg-[#E3B341] animate-pulse' : 'bg-white/25'}`} />
+                                <span className="relative w-10 h-10 rounded-[14px] overflow-hidden border border-gold/45 bg-wine-950 shadow-[0_0_20px_rgba(255,77,0,0.4)] shrink-0 block transition-transform duration-500 group-hover:scale-105">
+                                    <img src={branding.profileImage} alt="oTnxx logo" className="w-full h-full object-cover" />
+                                    <span className={`absolute bottom-1 end-1 w-2 h-2 rounded-full ring-2 ring-wine-950 ${streamInfo.isLive ? 'bg-[#FF4D00] animate-pulse' : 'bg-white/25'}`} />
                                 </span>
                                 <span className="hidden min-[420px]:block leading-none min-w-0">
                                     <span className="flex items-center gap-1.5">
-                                        <span className="nav-wm font-gaming text-[20px] leading-[1.1] tracking-[0.04em]" dir="ltr">XLXWI</span>
-                                        {streamInfo.isLive && <span className="text-[8px] font-black px-1.5 py-[3px] rounded-md bg-[#C21E3A] text-white tracking-widest animate-pulse" dir="ltr">LIVE</span>}
+                                        <span className="nav-wm font-gaming text-[20px] leading-[1.1] tracking-[0.04em]" dir="ltr">OTNXX</span>
+                                        {streamInfo.isLive && <span className="text-[8px] font-black px-1.5 py-[3px] rounded-md bg-[#FF1E00] text-white tracking-widest animate-pulse" dir="ltr">LIVE</span>}
                                     </span>
-                                    <span className="block text-[9px] font-bold text-gold/45 mt-1.5 truncate">{t.headerTitle}</span>
+                                    <span className="block text-[9px] font-bold text-gold-light/55 mt-1.5 truncate">{t.headerTitle}</span>
                                 </span>
                             </a>
                             <div className="hidden lg:flex items-center gap-0.5 text-[12.5px] font-black">
@@ -1626,16 +1654,16 @@ export default function App() {
                                     const on = activeSection === n.id;
                                     return (
                                         <a key={n.id} href={`#${n.id}`} onClick={(e) => { e.preventDefault(); goToSection(n.id); }}
-                                            className={`px-3 py-2 rounded-xl transition-all duration-300 ${on ? 'text-wine-950' : 'text-white/55 hover:text-white hover:bg-white/[0.06]'}`}
-                                            style={on ? { background: 'linear-gradient(150deg, #FFF3D6, #E3B341 58%, #B8860B)', boxShadow: '0 8px 20px -8px rgba(227,179,65,0.85), inset 0 1px 0 rgba(255,255,255,0.5)' } : undefined}>
+                                            className={`px-3 py-2 rounded-xl transition-all duration-300 ${on ? 'text-white' : 'text-white/55 hover:text-white hover:bg-white/[0.06]'}`}
+                                            style={on ? { background: 'linear-gradient(150deg, #FF8A4C, #FF4D00 58%, #991B00)', boxShadow: '0 8px 20px -8px rgba(255,77,0,0.85), inset 0 1px 0 rgba(255,255,255,0.4)' } : undefined}>
                                             {lang === 'en' ? n.en : n.ar}
                                         </a>
                                     );
                                 })}
                             </div>
                             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                                <span className={`hidden sm:inline-flex items-center gap-2 text-[11px] font-black px-3 py-2 rounded-full border ${streamInfo.isLive ? 'border-[#E3B341]/50 bg-[#E3B341]/10 text-[#E3B341]' : 'border-gold/20 bg-white/5 text-white/50'}`}>
-                                    <span className={`w-2 h-2 rounded-full shrink-0 ${streamInfo.isLive ? 'bg-[#E3B341] animate-pulse shadow-[0_0_10px_#E3B341]' : 'bg-white/30'}`} />
+                                <span className={`hidden sm:inline-flex items-center gap-2 text-[11px] font-black px-3 py-2 rounded-full border ${streamInfo.isLive ? 'border-[#FF4D00]/50 bg-[#FF4D00]/10 text-[#FF8A4C]' : 'border-gold/20 bg-white/5 text-white/50'}`}>
+                                    <span className={`w-2 h-2 rounded-full shrink-0 ${streamInfo.isLive ? 'bg-[#FF4D00] animate-pulse shadow-[0_0_10px_#FF4D00]' : 'bg-white/30'}`} />
                                     {streamInfo.isLive ? t.status : t.statusOffline}
                                     {streamInfo.isLive && streamInfo.viewers > 0 && <span dir="ltr">• {streamInfo.viewers.toLocaleString()}</span>}
                                 </span>
@@ -1693,51 +1721,49 @@ export default function App() {
                     <section id="top" className="pt-6 md:pt-10 pb-6 md:pb-8 overflow-clip">
                         <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-10 items-center justify-items-center lg:justify-items-stretch">
                             <div className="animate-fade-in-up w-full max-w-xl text-center lg:text-start order-2 lg:order-1">
-                                <h1 className="wm-mark relative font-gaming leading-none tracking-wide select-none text-[clamp(96px,24vw,180px)] lg:text-[180px]" dir="ltr" aria-label="xlxwi">
-                                    <span aria-hidden="true" className="wm-depth wm-depth-2 font-gaming leading-none tracking-wide">XLXWI</span>
-                                    <span aria-hidden="true" className="wm-depth wm-depth-1 font-gaming leading-none tracking-wide">XLXWI</span>
+                                <h1 className="wm-mark relative font-gaming leading-none tracking-wide select-none text-[clamp(88px,22vw,172px)] lg:text-[172px]" dir="ltr" aria-label="oTnxx">
+                                    <span aria-hidden="true" className="wm-depth wm-depth-2 font-gaming leading-none tracking-wide">OTNXX</span>
+                                    <span aria-hidden="true" className="wm-depth wm-depth-1 font-gaming leading-none tracking-wide">OTNXX</span>
                                     <span aria-hidden="true" className="relative z-10">
-                                        <span className="wm-letter wm-stroke">X</span><span className="wm-letter wm-stroke">L</span><span className="wm-letter wm-stroke">X</span><span className="wm-letter wm-stroke">W</span><span className="wm-letter wm-stroke">I</span>
+                                        <span className="wm-letter wm-stroke">O</span><span className="wm-letter wm-stroke">T</span><span className="wm-letter wm-stroke">N</span><span className="wm-letter wm-stroke">X</span><span className="wm-letter wm-stroke">X</span>
                                     </span>
-                                    <span aria-hidden="true" className="wm-sheen font-gaming leading-none tracking-wide z-20">XLXWI</span>
+                                    <span aria-hidden="true" className="wm-sheen font-gaming leading-none tracking-wide z-20">OTNXX</span>
                                 </h1>
-                                <p className="font-gaming text-xl sm:text-2xl md:text-4xl text-stroke mt-1 tracking-wide" dir="ltr" aria-hidden="true">STAY ONE</p>
-                                {/* Clan Level One — درع الكلان: هو الزر الوحيد القابل للضغط هنا */}
+                                <p className="font-gaming text-xl sm:text-2xl md:text-4xl text-stroke mt-1 tracking-wide" dir="ltr" aria-hidden="true">STREAMING ARENA</p>
+                                {/* oTnxx Official Community Pill */}
                                 <div className="mt-3 inline-flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-                                    <a href="https://x.com/level_one" target="_blank" rel="noopener noreferrer"
+                                    <a href="https://discord.gg/oTnxx" target="_blank" rel="noopener noreferrer"
                                         className="clan-crest card-sheen" dir="ltr"
-                                        title={lang === 'ar' ? 'كلان لفل ون على إكس' : 'Clan Level One on X'}
-                                        aria-label={lang === 'ar' ? 'كلان لفل ون على إكس' : 'Clan Level One on X'}>
+                                        title={lang === 'ar' ? 'سيرفر ديسكورد oTnxx' : 'oTnxx Discord Server'}
+                                        aria-label={lang === 'ar' ? 'سيرفر ديسكورد oTnxx' : 'oTnxx Discord Server'}>
                                         <span className="clan-crest-shield" aria-hidden="true">
-                                            <img src="level-one-mark.webp" alt="" width={271} height={330} />
-                                            <b>01</b>
+                                            <img src="otnxx-logo.webp" alt="" width={64} height={64} className="rounded-lg object-cover" />
                                         </span>
                                         <span className="clan-crest-txt">
-                                            <i>CLAN</i>
-                                            <em>LEVEL ONE</em>
+                                            <i>COMMUNITY</i>
+                                            <em>OTNXX DISCORD</em>
                                         </span>
                                         <span className="clan-crest-go" aria-hidden="true">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
                                         </span>
                                     </a>
-                                    {/* الوسم زينة هوية — بلا رابط ولا تفاعل */}
                                     <span className="clan-tag" dir="ltr">{CLAN.tag}</span>
                                     <span className="clan-ar">{CLAN.ar}</span>
                                 </div>
                                 <p className="text-white/65 text-[15px] md:text-lg leading-relaxed max-w-xl mt-4 md:mt-5 font-medium mx-auto lg:mx-0">{t.bio}</p>
                                 <div className="flex flex-wrap justify-center lg:justify-start gap-2 sm:gap-2.5 mt-4 md:mt-5">
                                     {t.tags.map((tag: string, i: number) => (
-                                        <span key={i} className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white/[0.05] border border-gold/15 text-[11px] sm:text-xs font-bold text-white/75">#{tag}</span>
+                                        <span key={i} className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white/[0.05] border border-gold/20 text-[11px] sm:text-xs font-bold text-white/75">#{tag}</span>
                                     ))}
                                 </div>
                                 <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 mt-6 md:mt-7">
-                                    <a href="https://kick.com/xlxwi" target="_blank" rel="noopener noreferrer"
-                                        className="btn-arena inline-flex items-center justify-center gap-2.5 px-7 py-4 sm:py-3.5 rounded-2xl bg-gradient-to-b from-gold-light to-gold text-wine-950 font-black text-[15px] md:text-base shadow-[0_0_35px_rgba(227,179,65,0.45)] active:scale-[0.98]">
+                                    <a href="https://kick.com/otnxx" target="_blank" rel="noopener noreferrer"
+                                        className="btn-arena inline-flex items-center justify-center gap-2.5 px-7 py-4 sm:py-3.5 rounded-2xl bg-gradient-to-b from-gold-light via-gold to-gold-deep text-white font-black text-[15px] md:text-base shadow-[0_0_35px_rgba(255,77,0,0.5)] active:scale-[0.98]">
                                         <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
                                         {t.watchLive}
                                     </a>
-                                    <a href="https://www.whatsapp.com/channel/0029VadcjLc4Y9lnhHoOAw0a" target="_blank" rel="noopener noreferrer"
-                                        className="btn-arena inline-flex items-center justify-center gap-2.5 px-7 py-4 sm:py-3.5 rounded-2xl bg-white/[0.06] border border-gold/25 text-white font-black text-[15px] md:text-base hover:bg-gold/[0.12] hover:border-gold/60 hover:shadow-[0_0_28px_rgba(227,179,65,0.35)] active:scale-[0.98] transition-all duration-300">
+                                    <a href="https://www.whatsapp.com/channel/0029VbAsFrWFnSzBqgRyed1Z" target="_blank" rel="noopener noreferrer"
+                                        className="btn-arena inline-flex items-center justify-center gap-2.5 px-7 py-4 sm:py-3.5 rounded-2xl bg-white/[0.06] border border-gold/30 text-white font-black text-[15px] md:text-base hover:bg-gold/[0.14] hover:border-gold/70 hover:shadow-[0_0_28px_rgba(255,77,0,0.38)] active:scale-[0.98] transition-all duration-300">
                                         <WhatsAppIcon className="w-5 h-5 shrink-0 text-gold-light" />
                                         {t.joinWhatsapp}
                                     </a>
@@ -1764,22 +1790,22 @@ export default function App() {
                                     <div className="profile-3d-ring-inner" />
                                     <div className="tech-corner tech-corner-tl" /><div className="tech-corner tech-corner-tr" />
                                     <div className="tech-corner tech-corner-bl" /><div className="tech-corner tech-corner-br" />
-                                    <div className="relative w-48 h-48 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-full overflow-hidden border-2 border-gold/30 shadow-[0_0_70px_rgba(227,179,65,0.28)] bg-wine-950 transition-transform duration-500 hover:scale-[1.03]">
+                                    <div className="relative w-48 h-48 sm:w-64 sm:h-64 md:w-72 md:h-72 rounded-full overflow-hidden border-2 border-gold/35 shadow-[0_0_70px_rgba(255,77,0,0.34)] bg-wine-950 transition-transform duration-500 hover:scale-[1.03]">
                                         <div className="profile-scanner" />
-                                        <img src={branding.profileImage} alt="xlxwi — علي الهاشمي" className={`w-full h-full object-cover transition-transform duration-700 ${isHoveringProfile ? 'scale-110 rotate-1' : ''}`} loading="eager" />
+                                        <img src={branding.profileImage} alt="oTnxx Official Logo" className={`w-full h-full object-cover transition-transform duration-700 ${isHoveringProfile ? 'scale-110 rotate-1' : ''}`} loading="eager" />
                                         <div className="absolute inset-0 shadow-[inset_0_0_40px_rgba(0,0,0,0.75)] pointer-events-none" />
                                     </div>
                                     <div className="absolute -bottom-2 -end-1 z-20">
                                         <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center">
-                                            <div className="absolute inset-0 bg-[#E3B341] rounded-2xl blur-lg opacity-40 animate-pulse" />
-                                            <div className="relative w-full h-full bg-wine-950 rounded-2xl border border-[#E3B341]/60 flex items-center justify-center rotate-6">
-                                                <KickIcon className="w-6 h-6 sm:w-7 sm:h-7 text-gold -rotate-6" />
+                                            <div className="absolute inset-0 bg-[#FF4D00] rounded-2xl blur-lg opacity-45 animate-pulse" />
+                                            <div className="relative w-full h-full bg-wine-950 rounded-2xl border border-[#FF4D00]/65 flex items-center justify-center rotate-6">
+                                                <KickIcon className="w-6 h-6 sm:w-7 sm:h-7 text-gold-light -rotate-6" />
                                             </div>
                                         </div>
                                     </div>
-                                    <div className={`absolute -top-2 -start-2 sm:-start-4 glass border rounded-2xl px-3 py-2 shadow-xl animate-float-soft max-w-[150px] ${streamInfo.isLive ? 'border-[#E3B341]/40' : 'border-gold/15'}`}>
+                                    <div className={`absolute -top-2 -start-2 sm:-start-4 glass border rounded-2xl px-3 py-2 shadow-xl animate-float-soft max-w-[150px] ${streamInfo.isLive ? 'border-[#FF4D00]/50' : 'border-gold/20'}`}>
                                         <p className="text-[8px] sm:text-[9px] font-black tracking-widest text-white/40 uppercase">{streamInfo.isLive ? (lang === 'en' ? 'WATCHING' : 'مشاهد') : (lang === 'en' ? 'STATUS' : 'الحالة')}</p>
-                                        <p className={`text-xs sm:text-sm font-black truncate ${streamInfo.isLive ? 'text-[#E3B341]' : 'text-white/70'}`} dir="ltr">
+                                        <p className={`text-xs sm:text-sm font-black truncate ${streamInfo.isLive ? 'text-[#FF8A4C]' : 'text-white/70'}`} dir="ltr">
                                             {streamInfo.isLive ? streamInfo.viewers.toLocaleString() : t.statusOffline}
                                         </p>
                                     </div>
@@ -1797,24 +1823,25 @@ export default function App() {
                     {/* ===== SOCIALS BENTO ===== */}
                     <section id="socials" className="pt-12 md:pt-16 scroll-mt-28">
                         <Reveal><SectionHeading no="01" title={t.socialsTitle} sub={t.socialsSub} en="SOCIAL ARENA" /></Reveal>
-                        {/* كيك = عمود طولي ياخذ ثلاثة أدوار، وبقية المنصات تملأ الصفوف بجانبها.
-                            السناب آخر بطاقة (سطر 6) عشان عدّاده مغّب ولا ينافس المباشر. */}
-                        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-4 lg:auto-rows-[1fr]">
+                        {/* كيك بعرض مريح بجانب شبكة 3×2 متناسقة لبقية المنصات بدون أي قص للنصوص */}
+                        <div className="grid grid-cols-1 lg:grid-cols-[350px_1fr] gap-3 md:gap-4 items-stretch">
                             {kickCard && (
-                                <Reveal delay={0} className="col-span-2 lg:col-span-1 lg:row-span-3">
+                                <Reveal delay={0} className="h-full">
                                     <SocialCard social={kickCard} index={0} featured live={streamInfo.isLive} lang={lang} status={kickStatus} stats={kickStats} />
                                 </Reveal>
                             )}
-                            {restSocials.map((s, i) => (
-                                <Reveal key={s.name} delay={Math.min(i * 60, 300)}>
-                                    <SocialCard social={s} index={i + 2} lang={lang} />
-                                </Reveal>
-                            ))}
-                            {snapCard && (
-                                <Reveal delay={330}>
-                                    <SocialCard social={snapCard} index={restSocials.length + 2} lang={lang} />
-                                </Reveal>
-                            )}
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 md:gap-3.5 auto-rows-fr">
+                                {restSocials.map((s, i) => (
+                                    <Reveal key={s.name} delay={Math.min(i * 60, 300)} className="h-full">
+                                        <SocialCard social={s} index={i + 2} lang={lang} />
+                                    </Reveal>
+                                ))}
+                                {snapCard && (
+                                    <Reveal delay={330} className="h-full">
+                                        <SocialCard social={snapCard} index={restSocials.length + 2} lang={lang} />
+                                    </Reveal>
+                                )}
+                            </div>
                         </div>
                     </section>
 
@@ -1919,7 +1946,7 @@ export default function App() {
                     <footer className="mt-16 md:mt-24 rounded-[28px] border border-gold/15 bg-black/85 overflow-hidden relative">
                         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-l from-transparent via-[#C21E3A]/70 to-transparent" />
                         <div className="p-8 md:p-12 text-center relative">
-                            <p className="font-gaming text-[18vw] md:text-[120px] leading-none text-stroke opacity-40 select-none" dir="ltr" aria-hidden="true">XLXWI</p>
+                            <p className="font-gaming text-[18vw] md:text-[120px] leading-none text-stroke opacity-40 select-none" dir="ltr" aria-hidden="true">OTNXX</p>
                             <div className="flex flex-wrap justify-center gap-2.5 -mt-4 md:-mt-8 relative">
                                 {socials.slice(0, 6).map(s => (
                                     <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name}

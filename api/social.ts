@@ -11,13 +11,15 @@ const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
 const HANDLES = {
-  kick: 'xlxwi',
-  tiktok: 'xlxwi',
-  instagram: '3.4i',
-  twitter: 'xlxwi',
-  discord: 'tmfx',
-  snapchat: 'xlxwiii',
+  kick: 'otnxx',
+  tiktok: 'otnxx_',
+  instagram: 'otnxx',
+  youtube: 'otnxx_',
+  discord: 'oTnxx',
+  snapchat: 'otnxx6',
 } as const;
+
+const DISCORD_GUILD_ID = '1242287684295196823';
 
 type Platform = keyof typeof HANDLES;
 
@@ -89,17 +91,35 @@ function parseFollowersFromText(text: string): number | null {
 }
 
 async function getKick(): Promise<{ count: number; source: string }> {
-  const d = await fetchJson(`https://kick.com/api/v2/channels/${HANDLES.kick}`);
-  const n = parseCompact(d?.channel?.followers_count ?? d?.followers_count);
-  if (!n) throw new Error('kick: empty');
-  return { count: n, source: 'kick_v2' };
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 9000);
+  try {
+    const r = await fetch(`https://kick.com/api/v2/channels/${HANDLES.kick}`, {
+      headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0' },
+      signal: c.signal,
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json();
+    const n = parseCompact(d?.channel?.followers_count ?? d?.followers_count);
+    if (!n) throw new Error('kick: empty');
+    return { count: n, source: 'kick_v2' };
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 async function getDiscord(): Promise<{ count: number; source: string }> {
-  const d = await fetchJson(`https://discord.com/api/v9/invites/${HANDLES.discord}?with_counts=true`);
-  const n = parseCompact(d?.approximate_member_count);
-  if (!n) throw new Error('discord: empty');
-  return { count: n, source: 'discord_invite' };
+  try {
+    const d = await fetchJson(`https://discord.com/api/v9/invites/${HANDLES.discord}?with_counts=true`);
+    const n = parseCompact(d?.approximate_member_count);
+    if (n) return { count: n, source: 'discord_invite' };
+  } catch {}
+  try {
+    const w = await fetchJson(`https://discord.com/api/guilds/${DISCORD_GUILD_ID}/widget.json`);
+    const n = parseCompact(w?.presence_count);
+    if (n) return { count: n, source: 'discord_widget' };
+  } catch {}
+  throw new Error('discord: empty');
 }
 
 async function getSnapchat(): Promise<{ count: number; source: string }> {
@@ -142,22 +162,25 @@ async function getTikTok(): Promise<{ count: number; source: string }> {
   throw new Error('tiktok: all sources failed');
 }
 
-async function getTwitter(): Promise<{ count: number; source: string }> {
-  // 1) FixTweet — exact followers
+async function getYoutube(): Promise<{ count: number; source: string }> {
   try {
-    const d = await fetchJson(`https://api.fxtwitter.com/${HANDLES.twitter}`);
-    const n = parseCompact(d?.user?.followers);
-    if (n) return { count: n, source: 'fxtwitter' };
+    const html = await fetchText(`https://www.youtube.com/@${HANDLES.youtube}`, 10000, {
+      Cookie: 'CONSENT=YES+cb.20210328-17-p0.en+FX+667',
+    });
+    const m =
+      html.match(/"userInteractionCount"\s*:\s*"?([\d.,]+[KMB]?)"?/i) ||
+      html.match(/"subscriberCountText"\s*:\s*\{\s*"simpleText"\s*:\s*"([^"]+)"/) ||
+      html.match(/"content"\s*:\s*"([\d.,]+\s*[KMB]?\s*subscribers?)"/i) ||
+      html.match(/([\d.,]+[KMB]?)\s+subscribers/i);
+    const n = m ? parseCompact(m[1]) : null;
+    if (n) return { count: n, source: 'youtube_html' };
   } catch {}
-  // 2) X syndication endpoint
   try {
-    const d = await fetchJson(
-      `https://cdn.syndication.twimg.com/widgets/followbutton/info.json?screen_names=${HANDLES.twitter}`
-    );
-    const n = parseCompact(Array.isArray(d) ? d[0]?.followers_count : d?.followers_count);
-    if (n) return { count: n, source: 'syndication' };
+    const txt = await fetchMarkdown(`https://www.youtube.com/@${HANDLES.youtube}`);
+    const n = parseFollowersFromText(txt);
+    if (n) return { count: n, source: 'reader' };
   } catch {}
-  throw new Error('twitter: all sources failed');
+  throw new Error('youtube: all sources failed');
 }
 
 /** معرّف تطبيق إنستغرام العام (الويب) — بدونه ترجع 429 دائماً */
@@ -236,7 +259,7 @@ export default async function handler(request: Request) {
   const platform = (searchParams.get('platform') || '').toLowerCase() as Platform;
 
   if (!platform || !(platform in HANDLES)) {
-    return new Response(JSON.stringify({ error: 'Use ?platform=kick|tiktok|instagram|twitter|discord|snapchat' }), {
+    return new Response(JSON.stringify({ error: 'Use ?platform=kick|tiktok|instagram|youtube|discord|snapchat' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -247,7 +270,7 @@ export default async function handler(request: Request) {
       kick: getKick,
       tiktok: getTikTok,
       instagram: getInstagram,
-      twitter: getTwitter,
+      youtube: getYoutube,
       discord: getDiscord,
       snapchat: getSnapchat,
     };
@@ -256,13 +279,13 @@ export default async function handler(request: Request) {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
-        'Cache-Control': 's-maxage=240, stale-while-revalidate=600',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
       },
     });
   } catch (err: any) {
     return new Response(JSON.stringify({ platform, count: null, error: err?.message || 'failed' }), {
       status: 502,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 's-maxage=60' },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store, max-age=0' },
     });
   }
 }
