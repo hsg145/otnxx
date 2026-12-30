@@ -12,19 +12,69 @@ interface RosterEntry {
   kick: string;
   x?: string;
   discordId?: string;
-  /** صورة/بانر/نبذة ثابتة يختارها المشرف بنفسه — تتقدم على بيانات X */
+  name?: string;
+  followers?: number;
+  /** صورة/بانر/نبذة محفوظة محلياً في المشروع — تضمن عدم اختفاء الصور أبداً */
   avatar?: string;
   banner?: string;
   bio?: string;
 }
 
 const ROSTER: RosterEntry[] = [
-  { kick: '2anas0', x: '2anas0' },
-  { kick: 'l1ayah', x: 'l1ayah' },
-  { kick: 'noootmohammad', x: 'noootmohammad' },
-  { kick: 'iiraghad27', x: 'iiraghad27' },
-  { kick: 'a7medo', x: '_A7MEDO_' },
-  { kick: 'R2wyf', x: 'R2wyf' },
+  {
+    kick: '2anas0',
+    x: '2anas0',
+    name: 'Anas',
+    followers: 328,
+    avatar: 'mods/2anas0-avatar.jpg',
+    banner: 'mods/2anas0-banner.jpg',
+    bio: 'حساباتي في وسائل التواصل الاجتماعي موجودة في هذا الرابط 👇🏻',
+  },
+  {
+    kick: 'l1ayah',
+    x: 'l1ayah',
+    name: 'AYAH',
+    followers: 162,
+    avatar: 'mods/l1ayah-avatar.jpg',
+    banner: 'mods/l1ayah-banner.jpg',
+    bio: 'ان الله يمهل ولا يهمل 💜',
+  },
+  {
+    kick: 'noootmohammad',
+    x: 'noootmohammad',
+    name: 'M7md',
+    followers: 85,
+    avatar: 'mods/noootmohammad-avatar.jpg',
+    banner: 'mods/noootmohammad-banner.jpg',
+    bio: 'Protect your peace. Not everyone deserves your energy ✨.',
+  },
+  {
+    kick: 'iiraghad27',
+    x: 'iiraghad27',
+    name: 'Raghad2',
+    followers: 42,
+    avatar: 'mods/iiraghad27-avatar.jpg',
+    banner: 'mods/iiraghad27-banner.jpg',
+    bio: 'فريق إشراف oTnxx',
+  },
+  {
+    kick: 'a7medo',
+    x: '_A7MEDO_',
+    name: 'A7MEDO',
+    followers: 937,
+    avatar: 'mods/a7medo-avatar.jpg',
+    banner: 'mods/a7medo-banner.jpg',
+    bio: 'Life is like riding a bicycle to keep your balance you must keep moving | @Level_One moderator | #Level_One',
+  },
+  {
+    kick: 'R2wyf',
+    x: 'R2wyf',
+    name: 'Wasayef',
+    followers: 2112,
+    avatar: 'mods/r2wyf-avatar.jpg',
+    banner: 'mods/r2wyf-banner.jpg',
+    bio: 'إختلافك معي يفسد الود والقضية @1iGhaya',
+  },
 ];
 
 const DISCORD_INVITE = 'https://discord.gg/oTnxx';
@@ -227,18 +277,18 @@ const ModeratorsSection: React.FC<{ lang: Language }> = ({ lang }) => {
     };
   }, []);
 
-  // Fallback ذكي: اسم كيك الثابت إن غابت بيانات X، والثابت المختار يدوياً يتقدم على الكل
+  // Fallback ذكي: الصور والبانرات المحلية مضمونة الظهور دائماً وتتحدث الأرقام حياً من X
   const get = (m: RosterEntry): ModProfile => {
     const p = profiles[uid(m)];
     return {
-      name: p?.name || m.kick,
+      name: p?.name || m.name || m.kick,
       handle: p?.handle || m.x || m.kick,
       avatar: m.avatar || p?.avatar || `https://unavatar.io/x/${m.x || m.kick}`,
       banner: m.banner || p?.banner || '',
-      bio: m.bio || p?.bio || '',
-      followers: p?.followers ?? null,
+      bio: p?.bio || m.bio || '',
+      followers: p?.followers ?? m.followers ?? null,
       tweets: p?.tweets ?? null,
-      live: p?.live || false,
+      live: p?.live ?? true,
     };
   };
 
